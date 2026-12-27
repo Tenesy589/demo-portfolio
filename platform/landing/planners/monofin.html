@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>МоноФін — Фінансовий планер</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #111113;
+            --bg-surface: #1A1A1F;
+            --bg-elevated: #232329;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --mono-coral: #FF5A5F;
+            --mono-emerald: #00D09C;
+            --mono-amber: #F5B041;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-main);
+            color: #F4F4F5;
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            background-image: 
+                radial-gradient(circle at 12% 10%, rgba(255, 90, 95, 0.09), transparent 38%),
+                radial-gradient(circle at 88% 18%, rgba(139, 92, 246, 0.09), transparent 36%),
+                radial-gradient(circle at 50% 90%, rgba(0, 208, 156, 0.06), transparent 40%);
+            background-attachment: fixed;
+        }
+
+        /* Картки в стилі Monobank */
+        .mono-surface {
+            background: rgba(26, 26, 31, 0.90);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 24px;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+            min-width: 0;
+        }
+
+        .mono-pill {
+            background: #232329;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            min-height: 44px;
+        }
+
+        .mono-pill:hover {
+            background: #2B2B31;
+            border-color: rgba(255, 255, 255, 0.14);
+            transform: translateY(-1px);
+        }
+
+        /* Фірмова віртуальна картка */
+        .mono-card {
+            background: linear-gradient(135deg, #1E1E24 0%, #141418 48%, #2A1628 100%);
+            border-radius: 24px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+            width: 100%;
+            max-width: 100%;
+            aspect-ratio: 1.586 / 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: clamp(16px, 4vw, 28px);
+        }
+
+        /* Адаптивна типографіка через clamp() */
+        .app-title {
+            font-size: clamp(1.15rem, 2.6vw, 1.45rem);
+            line-height: 1.2;
+        }
+
+        .card-balance {
+            font-size: clamp(1.55rem, 5vw, 2.4rem);
+            line-height: 1.1;
+            word-break: break-word;
+        }
+
+        .card-stat-value {
+            font-size: clamp(0.95rem, 2.6vw, 1.2rem);
+            line-height: 1.2;
+            word-break: break-word;
+        }
+
+        /* Адаптивний SVG-маскот */
+        .cat-stage-wrap {
+            width: 100%;
+            max-width: 240px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        #monoCatSvg {
+            width: 100%;
+            max-width: 240px;
+            height: auto;
+            display: block;
+        }
+
+        /* Адаптивна сітка швидких категорій */
+        #quickActionGrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+            gap: 10px;
+        }
+
+        #quickActionGrid button {
+            min-height: 44px;
+            min-width: 0;
+            width: 100%;
+        }
+
+        /* Кнопки тестування емоцій */
+        .mood-btn {
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        /* Коректний перенос довгих текстів */
+        #speechText {
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+
+        /* Основний адаптивний контейнер */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 14px 40px;
+        }
+
+        /* Брейкпоінти: 320px–480px (малі смартфони) */
+        @media (max-width: 480px) {
+            .mono-card {
+                aspect-ratio: auto;
+                min-height: 205px;
+                border-radius: 20px;
+            }
+            .mono-surface {
+                border-radius: 20px;
+                padding: 16px;
+            }
+            .form-row-grid {
+                grid-template-columns: 1fr !important;
+            }
+            .cat-stage-wrap {
+                max-width: 190px;
+            }
+            .history-row {
+                gap: 8px;
+            }
+            .history-amount {
+                font-size: 0.85rem;
+            }
+        }
+
+        /* Брейкпоінти: 481px–768px (великі смартфони та міні-планшети) */
+        @media (min-width: 481px) and (max-width: 768px) {
+            .dashboard-grid {
+                padding: 0 20px 44px;
+                gap: 18px;
+            }
+            .cat-stage-wrap {
+                max-width: 215px;
+            }
+        }
+
+        /* Брейкпоінти: 769px–1024px (планшети) */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .dashboard-grid {
+                padding: 0 24px 48px;
+                gap: 20px;
+            }
+            .mono-card {
+                max-width: 560px;
+                margin: 0 auto;
+            }
+        }
+
+        /* Брейкпоінти: 1025px+ (десктоп, акуратний двоколонковий дашборд) */
+        @media (min-width: 1025px) {
+            .dashboard-grid {
+                grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+                gap: 24px;
+                padding: 0 28px 48px;
+                align-items: start;
+            }
+        }
+
+        .mono-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 90% 10%, rgba(255, 90, 95, 0.42), transparent 42%),
+                radial-gradient(circle at 20% 95%, rgba(124, 58, 237, 0.36), transparent 48%),
+                radial-gradient(circle at 60% 60%, rgba(0, 208, 156, 0.16), transparent 50%);
+            pointer-events: none;
+        }
+
+        .mono-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                115deg,
+                transparent 40%,
+                rgba(255, 255, 255, 0.06) 48%,
+                rgba(255, 255, 255, 0.12) 50%,
+                rgba(255, 255, 255, 0.03) 52%,
+                transparent 60%
+            );
+            transform: rotate(12deg);
+            pointer-events: none;
+        }
+
+        /* Скролбар */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        /* Анімації кота */
+        @keyframes catBreathe {
+            0%, 100% { transform: scale(1) translateY(0); }
+            50% { transform: scale(1.015, 0.985) translateY(2px); }
+        }
+
+        @keyframes catTailSway {
+            0%, 100% { transform: rotate(-6deg); }
+            50% { transform: rotate(9deg); }
+        }
+
+        @keyframes catTailHappy {
+            0%, 100% { transform: rotate(-16deg); }
+            50% { transform: rotate(18deg); }
+        }
+
+        @keyframes catEarTwitch {
+            0%, 84%, 100% { transform: rotate(0deg); }
+            88% { transform: rotate(-9deg); }
+            93% { transform: rotate(4deg); }
+        }
+
+        @keyframes catBlink {
+            0%, 91%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.08); }
+        }
+
+        @keyframes catHappyBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            35% { transform: translateY(-10px) scale(1.03, 0.97); }
+            60% { transform: translateY(0) scale(0.98, 1.02); }
+        }
+
+        @keyframes catSideEyeTilt {
+            0%, 100% { transform: rotate(-4deg) translateX(2px); }
+            50% { transform: rotate(-6deg) translateX(3px); }
+        }
+
+        @keyframes catShockShake {
+            0%, 100% { transform: translateX(0) rotate(0); }
+            20% { transform: translateX(-6px) rotate(-2deg); }
+            40% { transform: translateX(6px) rotate(2deg); }
+            60% { transform: translateX(-4px) rotate(-1.5deg); }
+            80% { transform: translateX(4px) rotate(1.5deg); }
+        }
+
+        @keyframes catSadDroop {
+            0%, 100% { transform: translateY(6px) scale(0.98, 0.97); }
+            50% { transform: translateY(10px) scale(0.97, 0.95); }
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 0; transform: translateY(8px) scale(0.8); }
+            25% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(-34px) scale(1.1); }
+        }
+
+        @keyframes tearFall {
+            0% { opacity: 0; transform: translateY(-4px); }
+            30% { opacity: 1; }
+            85% { opacity: 1; transform: translateY(14px); }
+            100% { opacity: 0; transform: translateY(20px); }
+        }
+
+        @keyframes speechIn {
+            0% { opacity: 0; transform: translateY(8px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .cat-body-chill { transform-origin: center bottom; animation: catBreathe 3.6s ease-in-out infinite; }
+        .cat-body-happy { transform-origin: center bottom; animation: catHappyBounce 1.15s ease-in-out infinite; }
+        .cat-body-suspicious { transform-origin: center bottom; animation: catSideEyeTilt 2.8s ease-in-out infinite; }
+        .cat-body-shock { transform-origin: center bottom; animation: catShockShake 0.45s ease-in-out infinite; }
+        .cat-body-sad { transform-origin: center bottom; animation: catSadDroop 3.8s ease-in-out infinite; }
+
+        .cat-tail-chill { transform-origin: 158px 186px; animation: catTailSway 3s ease-in-out infinite; }
+        .cat-tail-happy { transform-origin: 158px 186px; animation: catTailHappy 0.65s ease-in-out infinite; }
+        .cat-tail-sad { transform-origin: 158px 186px; transform: rotate(-22deg); transition: transform 0.5s ease; }
+
+        .cat-ear-l { transform-origin: 92px 86px; animation: catEarTwitch 5.2s ease-in-out infinite; }
+        .cat-ear-r { transform-origin: 168px 86px; animation: catEarTwitch 6.4s ease-in-out infinite reverse; }
+        .cat-ear-sad-l { transform-origin: 92px 86px; transform: rotate(-28deg); transition: transform 0.4s ease; }
+        .cat-ear-sad-r { transform-origin: 168px 86px; transform: rotate(28deg); transition: transform 0.4s ease; }
+
+        .cat-blink { transform-origin: center 116px; animation: catBlink 4.6s ease-in-out infinite; }
+
+        .anim-float-1 { animation: floatUp 2.1s ease-out infinite; }
+        .anim-float-2 { animation: floatUp 2.4s ease-out 0.7s infinite; }
+        .anim-tear { animation: tearFall 1.7s ease-in infinite; }
+        .speech-pop { animation: speechIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        /* Світіння сцени кота */
+        .glow-happy { background: radial-gradient(circle, rgba(0, 208, 156, 0.22), transparent 68%); }
+        .glow-chill { background: radial-gradient(circle, rgba(139, 92, 246, 0.18), transparent 68%); }
+        .glow-suspicious { background: radial-gradient(circle, rgba(245, 176, 65, 0.20), transparent 68%); }
+        .glow-shock { background: radial-gradient(circle, rgba(255, 90, 95, 0.28), transparent 68%); }
+        .glow-sad { background: radial-gradient(circle, rgba(99, 102, 241, 0.20), transparent 68%); }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#FF5A5F]/30 selection:text-white">
+
+    <!-- Хедер -->
+    <header class="w-full max-w-[1200px] mx-auto px-3.5 sm:px-6 pt-4 pb-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#FF5A5F] via-[#C026D3] to-[#6366F1] flex items-center justify-center shadow-lg shadow-[#FF5A5F]/20 flex-shrink-0">
+                <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M4 5l4.5 3.5h7L20 5l1 7.5c0 4.4-4 8-9 8s-9-3.6-9-8L4 5zm5 8.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3zm6 0a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"/>
+                </svg>
+            </div>
+            <div class="min-w-0">
+                <h1 class="app-title font-extrabold tracking-tight text-white flex items-center gap-2 truncate">
+                    моно<span class="text-[#FF5A5F]">фін</span>
+                </h1>
+                <p class="text-[11px] font-medium text-zinc-400 truncate">Твій фінансовий кіт-компаньйон</p>
+            </div>
+        </div>
+
+        <button id="editBudgetBtn" type="button" class="mono-pill rounded-2xl px-3.5 py-2 flex items-center gap-2 text-xs font-semibold text-zinc-200 flex-shrink-0">
+            <span class="text-zinc-400">Ліміт:</span>
+            <span id="headerBudget" class="text-white font-bold">25 000 ₴</span>
+            <svg class="w-3.5 h-3.5 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Модалка ліміту бюджету -->
+    <div id="budgetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
+        <div class="mono-surface p-6 w-full max-w-sm">
+            <h3 class="text-lg font-extrabold text-white mb-1">Місячний ліміт витрат</h3>
+            <p class="text-xs text-zinc-400 mb-4">МоноКіт підлаштує свій настрій та поради під цю суму.</p>
+            <div class="relative mb-5">
+                <input id="budgetInput" type="number" min="1000" step="500" class="w-full rounded-2xl bg-[#121214] border border-white/10 px-4 py-3.5 text-white font-extrabold text-xl focus:outline-none focus:ring-2 focus:ring-[#00D09C]/60" placeholder="25000">
+                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 font-bold text-lg">₴</span>
+            </div>
+            <div class="flex gap-2.5">
+                <button id="cancelBudgetBtn" type="button" class="flex-1 min-h-[44px] py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-zinc-300 font-semibold text-sm transition">Скасувати</button>
+                <button id="saveBudgetBtn" type="button" class="flex-1 min-h-[44px] py-3 rounded-2xl bg-[#00D09C] hover:bg-[#00e3ab] text-[#0b1915] font-extrabold text-sm transition">Зберегти</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основний лейаут -->
+    <main class="dashboard-grid">
+
+        <!-- ЛІВА КОЛОНКА: Віртуальна картка + МоноКіт + Швидкі дії -->
+        <section class="flex flex-col gap-4 sm:gap-5 min-w-0">
+
+            <!-- Віртуальна чорна картка -->
+            <div class="mono-card">
+                <div class="relative z-10 flex items-start justify-between gap-3 mb-4">
+                    <div class="min-w-0">
+                        <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-zinc-400 mb-1.5">Залишок бюджету</p>
+                        <p id="balanceDisplay" class="card-balance font-black tracking-tight text-white">0 ₴</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                        <span class="w-7 h-7 rounded-full bg-[#FF5A5F]/90 block"></span>
+                        <span class="w-7 h-7 rounded-full bg-[#F5B041]/85 -ml-3.5 block"></span>
+                    </div>
+                </div>
+
+                <!-- Доходи / Витрати міні-рядок -->
+                <div class="relative z-10 grid grid-cols-2 gap-2.5 sm:gap-3 mb-4">
+                    <div class="rounded-2xl bg-black/30 backdrop-blur-sm border border-white/10 px-3 sm:px-4 py-2.5 min-w-0">
+                        <p class="text-[11px] font-medium text-zinc-400 truncate">Поповнення</p>
+                        <p id="incomeTotal" class="card-stat-value font-extrabold text-[#00D09C]">+0 ₴</p>
+                    </div>
+                    <div class="rounded-2xl bg-black/30 backdrop-blur-sm border border-white/10 px-3 sm:px-4 py-2.5 min-w-0">
+                        <p class="text-[11px] font-medium text-zinc-400 truncate">Витрачено</p>
+                        <p id="expenseTotal" class="card-stat-value font-extrabold text-[#FF5A5F]">-0 ₴</p>
+                    </div>
+                </div>
+
+                <!-- Прогрес-бар витрат -->
+                <div class="relative z-10">
+                    <div class="flex flex-wrap items-center justify-between gap-1 text-xs font-semibold mb-2">
+                        <span id="budgetUsedLabel" class="text-zinc-300">Використано 0 ₴ з 25 000 ₴</span>
+                        <span id="budgetPctLabel" class="text-[#00D09C] font-extrabold">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+                        <div id="budgetProgressBar" class="h-full rounded-full transition-all duration-700 ease-out bg-[#00D09C]" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Сцена з МоноКотом -->
+            <div class="mono-surface p-4 sm:p-6 relative overflow-hidden">
+                <div id="catGlow" class="absolute inset-0 transition-all duration-700 glow-chill pointer-events-none"></div>
+
+                <!-- Заголовок сцени -->
+                <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div id="moodChip" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold border bg-violet-500/15 text-violet-300 border-violet-400/30 transition-all">
+                        <span id="moodDot" class="w-2 h-2 rounded-full bg-violet-400 animate-pulse"></span>
+                        <span id="moodText">Чіловий баланс</span>
+                    </div>
+                    <span class="text-[11px] font-medium text-zinc-500">Реагує на кожну операцію</span>
+                </div>
+
+                <!-- Кіт + Репліка -->
+                <div class="relative z-10 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                    <!-- Оригінальний SVG МоноКіт -->
+                    <div class="cat-stage-wrap relative">
+                        <svg id="monoCatSvg" viewBox="0 0 260 260" class="overflow-visible drop-shadow-2xl" aria-label="Анімований маскот МоноКіт">
+                            <defs>
+                                <linearGradient id="catFur" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#2E2E36"/>
+                                    <stop offset="55%" stop-color="#1C1C21"/>
+                                    <stop offset="100%" stop-color="#0E0E12"/>
+                                </linearGradient>
+                                <linearGradient id="catEarCoral" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#FF5A5F"/>
+                                    <stop offset="100%" stop-color="#9F1239"/>
+                                </linearGradient>
+                                <linearGradient id="glassesGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#18181B"/>
+                                    <stop offset="50%" stop-color="#3F3F46"/>
+                                    <stop offset="100%" stop-color="#09090B"/>
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Тінь -->
+                            <ellipse cx="130" cy="226" rx="58" ry="10" fill="rgba(0,0,0,0.55)"/>
+
+                            <!-- Основна група тіла -->
+                            <g id="catBody" class="cat-body-chill">
+
+                                <!-- Хвіст -->
+                                <g id="catTail" class="cat-tail-chill">
+                                    <path d="M156 196 C198 206, 224 180, 214 146 C208 128, 192 132, 198 150 C203 166, 190 182, 160 180 Z" fill="url(#catFur)" stroke="#3F3F46" stroke-width="1"/>
+                                    <circle cx="206" cy="140" r="8" fill="#F4F4F5"/>
+                                </g>
+
+                                <!-- Тулуб -->
+                                <ellipse cx="130" cy="186" rx="46" ry="38" fill="url(#catFur)" stroke="#3F3F46" stroke-width="1.2"/>
+                                <!-- Біла грудка -->
+                                <ellipse cx="130" cy="192" rx="22" ry="20" fill="#F4F4F5"/>
+
+                                <!-- Лапки -->
+                                <ellipse cx="104" cy="218" rx="14" ry="8.5" fill="#F4F4F5"/>
+                                <ellipse cx="156" cy="218" rx="14" ry="8.5" fill="#F4F4F5"/>
+
+                                <!-- Голова -->
+                                <g id="catHead">
+                                    <!-- Ліве вушко -->
+                                    <g id="catEarL" class="cat-ear-l">
+                                        <path d="M80 100 L68 38 L116 74 Z" fill="url(#catFur)" stroke="#3F3F46" stroke-width="1.4" stroke-linejoin="round"/>
+                                        <path d="M83 88 L76 52 L106 74 Z" fill="url(#catEarCoral)"/>
+                                    </g>
+                                    <!-- Праве вушко -->
+                                    <g id="catEarR" class="cat-ear-r">
+                                        <path d="M180 100 L192 38 L144 74 Z" fill="url(#catFur)" stroke="#3F3F46" stroke-width="1.4" stroke-linejoin="round"/>
+                                        <path d="M177 88 L184 52 L154 74 Z" fill="url(#catEarCoral)"/>
+                                    </g>
+
+                                    <!-- Форма голови -->
+                                    <ellipse cx="130" cy="120" rx="58" ry="50" fill="url(#catFur)" stroke="#3F3F46" stroke-width="1.4"/>
+
+                                    <!-- Біла маска мордочки -->
+                                    <path d="M100 132 C100 120, 118 118, 130 128 C142 118, 160 120, 160 132 C160 148, 146 156, 130 156 C114 156, 100 148, 100 132 Z" fill="#F4F4F5"/>
+
+                                    <!-- Вуса -->
+                                    <g stroke="#71717A" stroke-width="2" stroke-linecap="round">
+                                        <line x1="60" y1="128" x2="88" y2="131"/>
+                                        <line x1="63" y1="138" x2="88" y2="137"/>
+                                        <line x1="200" y1="128" x2="172" y2="131"/>
+                                        <line x1="197" y1="138" x2="172" y2="137"/>
+                                    </g>
+
+                                    <!-- Очі: Chill -->
+                                    <g id="eyesChill" class="cat-blink">
+                                        <circle cx="104" cy="112" r="9.5" fill="#00D09C"/>
+                                        <circle cx="104" cy="112" r="5" fill="#09090B"/>
+                                        <circle cx="101.5" cy="109" r="2.6" fill="#FFFFFF"/>
+
+                                        <circle cx="156" cy="112" r="9.5" fill="#00D09C"/>
+                                        <circle cx="156" cy="112" r="5" fill="#09090B"/>
+                                        <circle cx="153.5" cy="109" r="2.6" fill="#FFFFFF"/>
+                                    </g>
+
+                                    <!-- Очі: Happy (круті окуляри!) -->
+                                    <g id="eyesHappy" class="hidden">
+                                        <path d="M84 106 L124 106 L120 122 Q104 128 88 122 Z" fill="url(#glassesGrad)" stroke="#F4F4F5" stroke-width="2"/>
+                                        <path d="M136 106 L176 106 L172 122 Q156 128 140 122 Z" fill="url(#glassesGrad)" stroke="#F4F4F5" stroke-width="2"/>
+                                        <line x1="124" y1="110" x2="136" y2="110" stroke="#F4F4F5" stroke-width="2.5"/>
+                                        <!-- Бліки -->
+                                        <line x1="92" y1="110" x2="102" y2="120" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round"/>
+                                        <line x1="144" y1="110" x2="154" y2="120" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round"/>
+                                    </g>
+
+                                    <!-- Очі: Suspicious (примружений side-eye) -->
+                                    <g id="eyesSuspicious" class="hidden">
+                                        <rect x="93" y="109" width="22" height="9" rx="4.5" fill="#F5B041"/>
+                                        <circle cx="109" cy="113.5" r="3.5" fill="#09090B"/>
+                                        <rect x="145" y="109" width="22" height="9" rx="4.5" fill="#F5B041"/>
+                                        <circle cx="161" cy="113.5" r="3.5" fill="#09090B"/>
+                                        <!-- Піднята брова -->
+                                        <path d="M144 97 Q156 91 168 97" fill="none" stroke="#F4F4F5" stroke-width="3" stroke-linecap="round"/>
+                                    </g>
+
+                                    <!-- Очі: Shocked -->
+                                    <g id="eyesShock" class="hidden">
+                                        <circle cx="104" cy="112" r="13" fill="#FFFFFF"/>
+                                        <circle cx="104" cy="112" r="4" fill="#09090B"/>
+                                        <circle cx="156" cy="112" r="13" fill="#FFFFFF"/>
+                                        <circle cx="156" cy="112" r="4" fill="#09090B"/>
+                                    </g>
+
+                                    <!-- Очі: Sad -->
+                                    <g id="eyesSad" class="hidden">
+                                        <path d="M94 114 Q104 122 114 114" fill="none" stroke="#F4F4F5" stroke-width="3.5" stroke-linecap="round"/>
+                                        <path d="M146 114 Q156 122 166 114" fill="none" stroke="#F4F4F5" stroke-width="3.5" stroke-linecap="round"/>
+                                        <path d="M99 122 Q95 130 99 135 Q103 130 99 122 Z" fill="#60A5FA" class="anim-tear"/>
+                                        <path d="M161 122 Q157 130 161 135 Q165 130 161 122 Z" fill="#60A5FA" class="anim-tear" style="animation-delay:0.8s"/>
+                                    </g>
+
+                                    <!-- Носик -->
+                                    <path d="M124 130 L136 130 L130 137 Z" fill="#FF5A5F"/>
+
+                                    <!-- Рот -->
+                                    <path id="catMouthLine" d="M120 142 Q125 147 130 140 Q135 147 140 142" fill="none" stroke="#18181B" stroke-width="2.6" stroke-linecap="round"/>
+                                    <ellipse id="catMouthShock" cx="130" cy="146" rx="7" ry="9" fill="#FF5A5F" stroke="#18181B" stroke-width="2" class="hidden"/>
+                                </g>
+                            </g>
+
+                            <!-- Частинки: Happy -->
+                            <g id="fxHappy" class="hidden">
+                                <text x="48" y="84" font-size="22" class="anim-float-1">✨</text>
+                                <text x="200" y="90" font-size="20" class="anim-float-2">💚</text>
+                            </g>
+                            <!-- Частинки: Suspicious -->
+                            <g id="fxSuspicious" class="hidden">
+                                <text x="192" y="82" font-size="24" font-weight="900" fill="#F5B041" class="anim-float-1">?</text>
+                            </g>
+                            <!-- Частинки: Shock -->
+                            <g id="fxShock" class="hidden">
+                                <text x="48" y="76" font-size="28" font-weight="900" fill="#FF5A5F" class="anim-float-1">!</text>
+                                <text x="198" y="74" font-size="26" font-weight="900" fill="#FF5A5F" class="anim-float-2">!</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Репліка МоноКота -->
+                    <div class="flex-1 w-full min-w-0">
+                        <div id="speechBox" class="speech-pop rounded-3xl bg-[#232329] border border-white/10 p-4 sm:p-5 shadow-xl">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-[#00D09C] mb-1.5">МоноКіт каже:</p>
+                            <p id="speechText" class="text-sm sm:text-base font-medium text-zinc-100 leading-relaxed">
+                                Мур! Бюджет під контролем. Додай витрату або поповнення — побачиш, як я відреагую!
+                            </p>
+                        </div>
+
+                        <!-- Панель швидкого тесту емоцій -->
+                        <div class="mt-4">
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-2">Швидкий показ емоцій:</p>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="setCatMood('happy')" class="mood-btn px-3 py-2 rounded-xl text-xs font-bold bg-[#00D09C]/15 hover:bg-[#00D09C]/25 text-[#00D09C] border border-[#00D09C]/25 transition">😎 Крутий</button>
+                                <button type="button" onclick="setCatMood('chill')" class="mood-btn px-3 py-2 rounded-xl text-xs font-bold bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border border-violet-400/25 transition">😌 Чіл</button>
+                                <button type="button" onclick="setCatMood('suspicious')" class="mood-btn px-3 py-2 rounded-xl text-xs font-bold bg-[#F5B041]/15 hover:bg-[#F5B041]/25 text-[#F5B041] border border-[#F5B041]/25 transition">🤨 Підозра</button>
+                                <button type="button" onclick="setCatMood('shock')" class="mood-btn px-3 py-2 rounded-xl text-xs font-bold bg-[#FF5A5F]/15 hover:bg-[#FF5A5F]/25 text-[#FF5A5F] border border-[#FF5A5F]/25 transition">😱 Шок</button>
+                                <button type="button" onclick="setCatMood('sad')" class="mood-btn px-3 py-2 rounded-xl text-xs font-bold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-400/25 transition">😿 Сум</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Швидкі кнопки категорій у стилі Monobank -->
+            <div class="mono-surface p-4 sm:p-5">
+                <p class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">Швидке додавання</p>
+                <div id="quickActionGrid"></div>
+            </div>
+        </section>
+
+        <!-- ПРАВА КОЛОНКА: Форма + Згрупована історія -->
+        <aside class="flex flex-col gap-4 sm:gap-5 min-w-0">
+
+            <!-- Форма операції -->
+            <div class="mono-surface p-4 sm:p-5">
+                <h2 class="text-base font-extrabold text-white mb-3.5">Нова операція</h2>
+
+                <!-- Перемикач Витрата / Поповнення -->
+                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#111113] border border-white/5 mb-4">
+                    <button id="btnTypeExpense" type="button" onclick="switchType('expense')" class="min-h-[44px] py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#FF5A5F] text-white shadow-md">Витрата</button>
+                    <button id="btnTypeIncome" type="button" onclick="switchType('income')" class="min-h-[44px] py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition text-zinc-400 hover:text-white">Поповнення</button>
+                </div>
+
+                <form id="txForm" class="space-y-3">
+                    <div class="form-row-grid grid grid-cols-2 gap-3">
+                        <div class="min-w-0">
+                            <label for="amountInput" class="block text-[11px] font-semibold text-zinc-400 mb-1">Сума (₴)</label>
+                            <input id="amountInput" type="number" min="1" step="any" required placeholder="250" class="w-full min-h-[44px] rounded-2xl bg-[#111113] border border-white/10 px-3.5 py-2.5 text-sm font-extrabold text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#FF5A5F]/60">
+                        </div>
+                        <div class="min-w-0">
+                            <label for="categorySelect" class="block text-[11px] font-semibold text-zinc-400 mb-1">Категорія</label>
+                            <select id="categorySelect" class="w-full min-h-[44px] rounded-2xl bg-[#111113] border border-white/10 px-3 py-2.5 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[#FF5A5F]/60"></select>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="noteInput" class="block text-[11px] font-semibold text-zinc-400 mb-1">Коментар (необов'язково)</label>
+                        <input id="noteInput" type="text" placeholder="Наприклад: Айс лате" class="w-full min-h-[44px] rounded-2xl bg-[#111113] border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#FF5A5F]/60">
+                    </div>
+                    <button id="submitBtn" type="submit" class="w-full min-h-[48px] py-3 rounded-2xl bg-white hover:bg-zinc-200 text-[#111113] font-extrabold text-sm transition active:scale-[0.98]">
+                        Додати операцію
+                    </button>
+                </form>
+            </div>
+
+            <!-- Історія транзакцій (Сьогодні / Раніше) -->
+            <div class="mono-surface p-4 sm:p-5 flex-1 flex flex-col max-h-[460px]">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <h2 class="text-base font-extrabold text-white">Виписка</h2>
+                    <button id="clearHistoryBtn" type="button" class="min-h-[36px] px-2 text-[11px] font-semibold text-zinc-500 hover:text-[#FF5A5F] transition">Очистити</button>
+                </div>
+                <div id="historyContainer" class="space-y-4 overflow-y-auto pr-1 flex-1 min-w-0"></div>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        const STORAGE_KEY = 'monofin_v1_state';
+
+        const CATEGORY_LIST = [
+            { name: 'Кава', icon: '☕', type: 'expense', impulse: true },
+            { name: 'Продукти', icon: '🛒', type: 'expense', impulse: false },
+            { name: 'Доставка', icon: '🍔', type: 'expense', impulse: true },
+            { name: 'Таксі', icon: '🚕', type: 'expense', impulse: true },
+            { name: 'Шопінг', icon: '🛍️', type: 'expense', impulse: true },
+            { name: 'Зарплата', icon: '💼', type: 'income', impulse: false },
+            { name: 'Фріланс', icon: '💻', type: 'income', impulse: false },
+            { name: 'Кешбек', icon: '🎁', type: 'income', impulse: false }
+        ];
+
+        const DEFAULT_STATE = {
+            budget: 25000,
+            formType: 'expense',
+            transactions: [
+                { id: 101, type: 'income', category: 'Зарплата', amount: 30000, note: 'Щомісячна виплата', group: 'Раніше' },
+                { id: 102, type: 'expense', category: 'Продукти', amount: 2450, note: 'Сільпо на тиждень', group: 'Раніше' },
+                { id: 103, type: 'income', category: 'Кешбек', amount: 420, note: 'Вивід кешбеку', group: 'Сьогодні' },
+                { id: 104, type: 'expense', category: 'Кава', amount: 115, note: 'Флет вайт', group: 'Сьогодні' }
+            ]
+        };
+
+        let state = loadState();
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.transactions)) return parsed;
+                }
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function formatUAH(val) {
+            return new Intl.NumberFormat('uk-UA').format(Math.round(val)) + ' ₴';
+        }
+
+        // Налаштування 5 настроїв МоноКота
+        const CAT_MOODS = {
+            happy: {
+                label: 'Крутий та щасливий',
+                chip: 'bg-[#00D09C]/15 text-[#00D09C] border-[#00D09C]/30',
+                dot: 'bg-[#00D09C]',
+                glow: 'glow-happy',
+                body: 'cat-body-happy',
+                tail: 'cat-tail-happy',
+                earL: 'cat-ear-l',
+                earR: 'cat-ear-r',
+                eyes: 'eyesHappy',
+                fx: 'fxHappy',
+                mouth: 'M120 141 Q130 152 140 141',
+                shockMouth: false,
+                text: 'Оце так поповнення! Гуляємо... але з розумом! 😎'
+            },
+            chill: {
+                label: 'Чіловий баланс',
+                chip: 'bg-violet-500/15 text-violet-300 border-violet-400/30',
+                dot: 'bg-violet-400',
+                glow: 'glow-chill',
+                body: 'cat-body-chill',
+                tail: 'cat-tail-chill',
+                earL: 'cat-ear-l',
+                earR: 'cat-ear-r',
+                eyes: 'eyesChill',
+                fx: null,
+                mouth: 'M120 142 Q125 147 130 140 Q135 147 140 142',
+                shockMouth: false,
+                text: 'Мур! Усе спокійно й по плану. Ідеальний фінансовий дзен.'
+            },
+            suspicious: {
+                label: 'Легка підозра',
+                chip: 'bg-[#F5B041]/15 text-[#F5B041] border-[#F5B041]/30',
+                dot: 'bg-[#F5B041]',
+                glow: 'glow-suspicious',
+                body: 'cat-body-suspicious',
+                tail: 'cat-tail-chill',
+                earL: 'cat-ear-l',
+                earR: 'cat-ear-r',
+                eyes: 'eyesSuspicious',
+                fx: 'fxSuspicious',
+                mouth: 'M122 144 Q130 142 138 145',
+                shockMouth: false,
+                text: 'Знову кава чи доставка? Ну, головне, що смачно... напевно.'
+            },
+            shock: {
+                label: 'Шок від чека',
+                chip: 'bg-[#FF5A5F]/15 text-[#FF5A5F] border-[#FF5A5F]/30',
+                dot: 'bg-[#FF5A5F]',
+                glow: 'glow-shock',
+                body: 'cat-body-shock',
+                tail: 'cat-tail-sad',
+                earL: 'cat-ear-sad-l',
+                earR: 'cat-ear-sad-r',
+                eyes: 'eyesShock',
+                fx: 'fxShock',
+                mouth: 'M120 142 Q130 142 140 142',
+                shockMouth: true,
+                text: 'Ого! Мої вуса щойно стали дибки від такої суми!'
+            },
+            sad: {
+                label: 'Сум та режим економії',
+                chip: 'bg-indigo-500/15 text-indigo-300 border-indigo-400/30',
+                dot: 'bg-indigo-400',
+                glow: 'glow-sad',
+                body: 'cat-body-sad',
+                tail: 'cat-tail-sad',
+                earL: 'cat-ear-sad-l',
+                earR: 'cat-ear-sad-r',
+                eyes: 'eyesSad',
+                fx: null,
+                mouth: 'M120 148 Q130 140 140 148',
+                shockMouth: false,
+                text: 'Бюджет тане швидше, ніж лід у лате... Вмикаємо режим лапки на полицю.'
+            }
+        };
+
+        function setCatMood(key, customText = null) {
+            const m = CAT_MOODS[key] || CAT_MOODS.chill;
+            document.getElementById('moodChip').className = `inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold border transition-all ${m.chip}`;
+            document.getElementById('moodDot').className = `w-2 h-2 rounded-full animate-pulse ${m.dot}`;
+            document.getElementById('moodText').textContent = m.label;
+            document.getElementById('catGlow').className = `absolute inset-0 transition-all duration-700 pointer-events-none ${m.glow}`;
+
+            document.getElementById('catBody').setAttribute('class', m.body);
+            document.getElementById('catTail').setAttribute('class', m.tail);
+            document.getElementById('catEarL').setAttribute('class', m.earL);
+            document.getElementById('catEarR').setAttribute('class', m.earR);
+
+            ['eyesChill', 'eyesHappy', 'eyesSuspicious', 'eyesShock', 'eyesSad'].forEach(id => {
+                document.getElementById(id).classList.toggle('hidden', id !== m.eyes);
+            });
+
+            ['fxHappy', 'fxSuspicious', 'fxShock'].forEach(id => {
+                document.getElementById(id).classList.toggle('hidden', id !== m.fx);
+            });
+
+            const mLine = document.getElementById('catMouthLine');
+            const mShock = document.getElementById('catMouthShock');
+            mLine.classList.toggle('hidden', m.shockMouth);
+            mShock.classList.toggle('hidden', !m.shockMouth);
+            mLine.setAttribute('d', m.mouth);
+
+            const box = document.getElementById('speechBox');
+            document.getElementById('speechText').textContent = customText || m.text;
+            box.classList.remove('speech-pop');
+            void box.offsetWidth;
+            box.classList.add('speech-pop');
+        }
+
+        function getWittyPhrase(tx, usedPct) {
+            if (tx.type === 'income') {
+                if (tx.category === 'Кешбек') return `Кешбек +${formatUAH(tx.amount)}! Дрібничка, а коту приємно!`;
+                if (tx.category === 'Фріланс') return `Фріланс +${formatUAH(tx.amount)}! Ти сьогодні просто машина заробітку!`;
+                return `Оце так поповнення +${formatUAH(tx.amount)}! Гуляємо... але з розумом!`;
+            }
+
+            if (tx.category === 'Кава') return 'Знову кава? Ну, головне що смачна!';
+            if (tx.category === 'Доставка') return `Доставка на ${formatUAH(tx.amount)} — зручно, але холодильник сумує.`;
+            if (tx.category === 'Шопінг') return `Шопінг на ${formatUAH(tx.amount)}! Сподіваюся, це не треті чорні кросівки?`;
+            if (tx.category === 'Таксі') return `Таксі (-${formatUAH(tx.amount)}). Лапки сьогодні відпочивають!`;
+            if (usedPct >= 95) return 'Бюджет тане швидше, ніж лід у лате. Обережно!';
+            if (tx.amount >= state.budget * 0.2) return `Ого! -${formatUAH(tx.amount)} одним чеком! Мої очі аж розширились!`;
+            return `Записав -${formatUAH(tx.amount)} (${tx.category}). Рухаємося далі!`;
+        }
+
+        function renderQuickActions() {
+            const grid = document.getElementById('quickActionGrid');
+            grid.innerHTML = CATEGORY_LIST.map(c => {
+                const badgeColor = c.type === 'income' ? 'group-hover:border-[#00D09C]/50' : 'group-hover:border-[#FF5A5F]/50';
+                return `
+                    <button type="button" onclick="quickPick('${c.name}', '${c.type}')" class="group flex flex-col items-center gap-1.5">
+                        <div class="w-12 h-12 rounded-2xl bg-[#222226] border border-white/5 ${badgeColor} flex items-center justify-center text-xl transition group-hover:scale-105 group-active:scale-95">
+                            ${c.icon}
+                        </div>
+                        <span class="text-[11px] font-medium text-zinc-400 group-hover:text-white transition truncate max-w-full">${c.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function quickPick(catName, type) {
+            switchType(type);
+            document.getElementById('categorySelect').value = catName;
+            document.getElementById('amountInput').focus();
+        }
+
+        function switchType(type) {
+            state.formType = type;
+            const expBtn = document.getElementById('btnTypeExpense');
+            const incBtn = document.getElementById('btnTypeIncome');
+
+            if (type === 'expense') {
+                expBtn.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#FF5A5F] text-white shadow-md';
+                incBtn.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition text-zinc-400 hover:text-white';
+            } else {
+                incBtn.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#00D09C] text-[#081712] shadow-md';
+                expBtn.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition text-zinc-400 hover:text-white';
+            }
+
+            const select = document.getElementById('categorySelect');
+            const filtered = CATEGORY_LIST.filter(c => c.type === type);
+            select.innerHTML = filtered.map(c => `<option value="${c.name}">${c.icon} ${c.name}</option>`).join('');
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyContainer');
+            if (state.transactions.length === 0) {
+                container.innerHTML = `<div class="text-center py-10 text-zinc-500 text-sm">Виписка порожня. Додайте першу операцію!</div>`;
+                return;
+            }
+
+            const groups = ['Сьогодні', 'Раніше'];
+            let html = '';
+
+            groups.forEach(groupName => {
+                const items = state.transactions.filter(t => (t.group || 'Сьогодні') === groupName).slice().reverse();
+                if (items.length === 0) return;
+
+                html += `<div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-2 px-1">${groupName}</p>
+                    <div class="space-y-1.5">`;
+
+                items.forEach(tx => {
+                    const meta = CATEGORY_LIST.find(c => c.name === tx.category);
+                    const icon = meta ? meta.icon : (tx.type === 'income' ? '💰' : '💳');
+                    const isInc = tx.type === 'income';
+                    html += `
+                        <div class="history-row group flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-white/[0.04] transition min-w-0">
+                            <div class="flex items-center gap-3 min-w-0 flex-1">
+                                <div class="w-10 h-10 rounded-xl bg-[#232329] flex items-center justify-center text-lg flex-shrink-0">${icon}</div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-sm font-bold text-white break-words">${tx.category}</p>
+                                    <p class="text-[11px] text-zinc-400 break-words">${tx.note || (isInc ? 'Поповнення картки' : 'Оплата карткою')}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 flex-shrink-0">
+                                <span class="history-amount text-sm font-extrabold whitespace-nowrap ${isInc ? 'text-[#00D09C]' : 'text-white'}">
+                                    ${isInc ? '+' : '-'}${formatUAH(tx.amount)}
+                                </span>
+                                <button type="button" onclick="removeTx(${tx.id})" class="min-w-[36px] min-h-[36px] flex items-center justify-center opacity-60 group-hover:opacity-100 p-1.5 rounded-lg hover:bg-[#FF5A5F]/20 text-zinc-500 hover:text-[#FF5A5F] transition" title="Видалити">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M18 6L6 18M6 6l12 12"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `</div></div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function removeTx(id) {
+            state.transactions = state.transactions.filter(t => t.id !== id);
+            saveState();
+            updateUI();
+        }
+
+        function updateUI(lastTx = null) {
+            const income = state.transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+            const expense = state.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+            const remaining = income - expense;
+            const usedPct = state.budget > 0 ? (expense / state.budget) * 100 : 0;
+
+            document.getElementById('headerBudget').textContent = formatUAH(state.budget);
+            document.getElementById('balanceDisplay').textContent = formatUAH(remaining);
+            document.getElementById('incomeTotal').textContent = '+' + formatUAH(income);
+            document.getElementById('expenseTotal').textContent = '-' + formatUAH(expense);
+            document.getElementById('budgetUsedLabel').textContent = `Використано ${formatUAH(expense)} з ${formatUAH(state.budget)}`;
+            document.getElementById('budgetPctLabel').textContent = `${Math.round(usedPct)}%`;
+
+            const bar = document.getElementById('budgetProgressBar');
+            const pctEl = document.getElementById('budgetPctLabel');
+            bar.style.width = `${Math.min(usedPct, 100)}%`;
+
+            if (usedPct >= 90) {
+                bar.className = 'h-full rounded-full transition-all duration-700 ease-out bg-[#FF5A5F]';
+                pctEl.className = 'font-extrabold text-[#FF5A5F]';
+            } else if (usedPct >= 60) {
+                bar.className = 'h-full rounded-full transition-all duration-700 ease-out bg-[#F5B041]';
+                pctEl.className = 'font-extrabold text-[#F5B041]';
+            } else {
+                bar.className = 'h-full rounded-full transition-all duration-700 ease-out bg-[#00D09C]';
+                pctEl.className = 'font-extrabold text-[#00D09C]';
+            }
+
+            // Визначення настрою кота
+            let mood = 'chill';
+            if (lastTx && lastTx.type === 'income') {
+                mood = 'happy';
+            } else if (usedPct >= 95 || remaining < 0) {
+                mood = 'sad';
+            } else if (lastTx && lastTx.type === 'expense' && lastTx.amount >= state.budget * 0.2) {
+                mood = 'shock';
+            } else if (lastTx && lastTx.type === 'expense') {
+                const meta = CATEGORY_LIST.find(c => c.name === lastTx.category);
+                mood = (meta && meta.impulse) ? 'suspicious' : (usedPct > 65 ? 'suspicious' : 'chill');
+            } else if (usedPct < 35) {
+                mood = 'happy';
+            }
+
+            setCatMood(mood, lastTx ? getWittyPhrase(lastTx, usedPct) : null);
+            renderHistory();
+        }
+
+        // Обробка форми
+        document.getElementById('txForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('amountInput').value);
+            const category = document.getElementById('categorySelect').value;
+            const note = document.getElementById('noteInput').value.trim();
+
+            if (!amount || amount <= 0) return;
+
+            const tx = {
+                id: Date.now(),
+                type: state.formType,
+                category,
+                amount,
+                note,
+                group: 'Сьогодні'
+            };
+
+            state.transactions.push(tx);
+            saveState();
+            document.getElementById('amountInput').value = '';
+            document.getElementById('noteInput').value = '';
+            updateUI(tx);
+        });
+
+        // Очистка історії
+        document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+            state.transactions = [];
+            saveState();
+            updateUI();
+        });
+
+        // Модалка бюджету
+        const modal = document.getElementById('budgetModal');
+        document.getElementById('editBudgetBtn').addEventListener('click', () => {
+            document.getElementById('budgetInput').value = state.budget;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        });
+        document.getElementById('cancelBudgetBtn').addEventListener('click', () => {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        });
+        document.getElementById('saveBudgetBtn').addEventListener('click', () => {
+            const val = parseFloat(document.getElementById('budgetInput').value);
+            if (val && val >= 100) {
+                state.budget = val;
+                saveState();
+                updateUI();
+            }
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        });
+
+        // Старт
+        renderQuickActions();
+        switchType(state.formType || 'expense');
+        updateUI();
+    </script>
+</body>
+</html>

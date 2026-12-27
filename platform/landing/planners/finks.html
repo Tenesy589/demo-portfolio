@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Фінкс — Інтерактивний фінансовий планер</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #00041E;
+            color: #F8FAFC;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(59, 130, 246, 0.14), transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.10), transparent 40%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(7, 13, 40, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+
+        .glass-card-subtle {
+            background: rgba(15, 23, 56, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* Кастомний скролбар */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.35);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.6);
+        }
+
+        /* Базові анімації маскота */
+        @keyframes breathe {
+            0%, 100% { transform: scale(1) translateY(0px); }
+            50% { transform: scale(1.018, 0.985) translateY(2px); }
+        }
+
+        @keyframes tailWag {
+            0%, 100% { transform: rotate(-6deg); }
+            50% { transform: rotate(10deg); }
+        }
+
+        @keyframes tailWagFast {
+            0%, 100% { transform: rotate(-16deg); }
+            50% { transform: rotate(18deg); }
+        }
+
+        @keyframes earTwitch {
+            0%, 88%, 100% { transform: rotate(0deg); }
+            92% { transform: rotate(-8deg); }
+            96% { transform: rotate(4deg); }
+        }
+
+        @keyframes joyBounce {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            30% { transform: translateY(-18px) scale(1.04, 0.96); }
+            50% { transform: translateY(0px) scale(0.97, 1.03); }
+            70% { transform: translateY(-8px) scale(1.02, 0.98); }
+        }
+
+        @keyframes shockShake {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            15% { transform: translateX(-7px) rotate(-2.5deg); }
+            30% { transform: translateX(7px) rotate(2.5deg); }
+            45% { transform: translateX(-5px) rotate(-2deg); }
+            60% { transform: translateX(5px) rotate(2deg); }
+            75% { transform: translateX(-2px) rotate(-1deg); }
+        }
+
+        @keyframes sadSlump {
+            0%, 100% { transform: translateY(6px) scale(0.98, 0.97); }
+            50% { transform: translateY(10px) scale(0.97, 0.95); }
+        }
+
+        @keyframes floatParticle {
+            0% { opacity: 0; transform: translateY(10px) scale(0.7); }
+            25% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(-48px) scale(1.15); }
+        }
+
+        @keyframes sweatDrop {
+            0% { opacity: 0; transform: translateY(-6px); }
+            30% { opacity: 1; }
+            85% { opacity: 1; transform: translateY(14px); }
+            100% { opacity: 0; transform: translateY(20px); }
+        }
+
+        @keyframes blink {
+            0%, 92%, 100% { transform: scaleY(1); }
+            96% { transform: scaleY(0.1); }
+        }
+
+        @keyframes speechPop {
+            0% { opacity: 0; transform: scale(0.88) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .mascot-body-calm {
+            transform-origin: center bottom;
+            animation: breathe 3.6s ease-in-out infinite;
+        }
+        .mascot-body-joy {
+            transform-origin: center bottom;
+            animation: joyBounce 1.2s ease-in-out infinite;
+        }
+        .mascot-body-caution {
+            transform-origin: center bottom;
+            animation: breathe 4.2s ease-in-out infinite;
+        }
+        .mascot-body-shock {
+            transform-origin: center bottom;
+            animation: shockShake 0.45s ease-in-out infinite;
+        }
+        .mascot-body-sad {
+            transform-origin: center bottom;
+            animation: sadSlump 3.8s ease-in-out infinite;
+        }
+
+        .tail-calm {
+            transform-origin: 118px 188px;
+            animation: tailWag 2.6s ease-in-out infinite;
+        }
+        .tail-joy {
+            transform-origin: 118px 188px;
+            animation: tailWagFast 0.55s ease-in-out infinite;
+        }
+        .tail-sad {
+            transform-origin: 118px 188px;
+            transform: rotate(-22deg);
+            transition: transform 0.6s ease;
+        }
+
+        .ear-left-idle {
+            transform-origin: 102px 92px;
+            animation: earTwitch 5s ease-in-out infinite;
+        }
+        .ear-right-idle {
+            transform-origin: 158px 92px;
+            animation: earTwitch 6.5s ease-in-out infinite reverse;
+        }
+
+        .eye-blink {
+            transform-origin: center 116px;
+            animation: blink 4.8s ease-in-out infinite;
+        }
+
+        .particle-1 { animation: floatParticle 2.2s ease-out infinite; }
+        .particle-2 { animation: floatParticle 2.5s ease-out 0.6s infinite; }
+        .particle-3 { animation: floatParticle 2.1s ease-out 1.2s infinite; }
+        .sweat-anim { animation: sweatDrop 1.8s ease-in infinite; }
+
+        .speech-pop {
+            animation: speechPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Динамічне світіння сцени */
+        .stage-glow-joy {
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.28) 0%, rgba(16, 185, 129, 0.14) 45%, transparent 72%);
+        }
+        .stage-glow-calm {
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.26) 0%, rgba(56, 189, 248, 0.10) 48%, transparent 72%);
+        }
+        .stage-glow-caution {
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.24) 0%, rgba(59, 130, 246, 0.08) 50%, transparent 72%);
+        }
+        .stage-glow-shock {
+            background: radial-gradient(circle, rgba(239, 68, 68, 0.32) 0%, rgba(249, 115, 22, 0.14) 50%, transparent 72%);
+        }
+        .stage-glow-sad {
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, rgba(30, 41, 59, 0.18) 50%, transparent 72%);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-500/30 selection:text-blue-100">
+
+    <!-- Верхня панель -->
+    <header class="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg shadow-amber-500/25">
+                <svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M5 3l4.2 5.2h5.6L19 3l1.5 9.5c0 4.6-3.8 8.5-8.5 8.5S3.5 17.1 3.5 12.5L5 3zm4.5 10.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3zm5 0a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                    Фінкс
+                    <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/25">Beta</span>
+                </h1>
+                <p class="text-xs text-slate-400">Твій харизматичний фінансовий компаньйон</p>
+            </div>
+        </div>
+
+        <!-- Редагування місячного бюджету -->
+        <div class="flex items-center gap-2 glass-card-subtle rounded-2xl px-3.5 py-2">
+            <span class="text-xs text-slate-400 font-medium">Місячний бюджет:</span>
+            <span id="budgetDisplay" class="text-sm font-bold text-amber-400">25 000 ₴</span>
+            <button id="editBudgetBtn" type="button" class="ml-1 p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition" title="Змінити бюджет">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"/>
+                    <path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Модалка редагування бюджету -->
+    <div id="budgetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+        <div class="glass-card rounded-3xl p-6 w-full max-w-sm border border-white/10">
+            <h3 class="text-lg font-bold text-white mb-1">Ліміт витрат на місяць</h3>
+            <p class="text-xs text-slate-400 mb-4">Фінкс буде підлаштовувати свій настрій під цю суму.</p>
+            <div class="relative mb-5">
+                <input id="budgetInput" type="number" min="1000" step="500" class="w-full rounded-2xl bg-slate-900/90 border border-white/10 px-4 py-3 text-white font-bold text-lg focus:outline-none focus:ring-2 focus:ring-amber-400/60" placeholder="25000">
+                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₴</span>
+            </div>
+            <div class="flex gap-2.5">
+                <button id="cancelBudgetBtn" type="button" class="flex-1 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-300 font-semibold text-sm transition">Скасувати</button>
+                <button id="saveBudgetBtn" type="button" class="flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-amber-500/20">Зберегти</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основний контент -->
+    <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 pb-10 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
+
+        <!-- ЛІВА / ЦЕНТРАЛЬНА КОЛОНКА: Сцена з маскотом + Метрики -->
+        <section class="lg:col-span-7 flex flex-col gap-5">
+
+            <!-- Інтерактивна сцена маскота -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+                <!-- Динамічне фонове світіння -->
+                <div id="stageGlow" class="absolute inset-0 transition-all duration-700 stage-glow-calm pointer-events-none"></div>
+
+                <!-- Верхній рядок сцени: бейдж настрою -->
+                <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div id="moodBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all duration-300 bg-blue-500/15 text-blue-300 border-blue-400/30">
+                        <span id="moodDot" class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+                        <span id="moodLabel">Спокій та задоволення</span>
+                    </div>
+                    <span class="text-[11px] font-medium text-slate-400">Жива реакція на ваш бюджет</span>
+                </div>
+
+                <!-- Сцена з хмаркою думок і SVG-лисеням -->
+                <div class="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 min-h-[260px] py-2">
+                    <!-- SVG Маскот "Фінкс" -->
+                    <div class="relative w-52 h-52 sm:w-60 sm:h-60 flex-shrink-0 flex items-center justify-center">
+                        <svg id="finksSvg" viewBox="0 0 260 260" class="w-full h-full drop-shadow-2xl overflow-visible" aria-label="Анімований маскот Фінкс">
+                            <defs>
+                                <linearGradient id="foxFur" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#FB923C"/>
+                                    <stop offset="65%" stop-color="#EA580C"/>
+                                    <stop offset="100%" stop-color="#C2410C"/>
+                                </linearGradient>
+                                <linearGradient id="foxCream" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#FFF7ED"/>
+                                    <stop offset="100%" stop-color="#FED7AA"/>
+                                </linearGradient>
+                                <linearGradient id="earInner" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#431407"/>
+                                    <stop offset="100%" stop-color="#7C2D12"/>
+                                </linearGradient>
+                                <linearGradient id="coinGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#FEF08A"/>
+                                    <stop offset="50%" stop-color="#F59E0B"/>
+                                    <stop offset="100%" stop-color="#B45309"/>
+                                </linearGradient>
+                                <linearGradient id="scarfGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#3B82F6"/>
+                                    <stop offset="100%" stop-color="#2563EB"/>
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Тінь під персонажем -->
+                            <ellipse id="groundShadow" cx="130" cy="226" rx="54" ry="10" fill="rgba(0,0,0,0.45)"/>
+
+                            <!-- Основна група тіла -->
+                            <g id="mascotBody" class="mascot-body-calm">
+
+                                <!-- Пухнастий хвіст -->
+                                <g id="mascotTail" class="tail-calm">
+                                    <path d="M126 196 C168 214, 212 198, 214 162 C216 144, 198 134, 184 148 C172 160, 160 174, 134 180 Z" fill="url(#foxFur)"/>
+                                    <path d="M196 140 C206 144, 215 153, 214 162 C213 176, 200 183, 188 184 C194 172, 192 154, 196 140 Z" fill="url(#foxCream)"/>
+                                </g>
+
+                                <!-- Тулуб -->
+                                <ellipse cx="130" cy="186" rx="44" ry="38" fill="url(#foxFur)"/>
+                                <!-- Кремовий животик -->
+                                <ellipse cx="130" cy="192" rx="28" ry="26" fill="url(#foxCream)"/>
+
+                                <!-- Синій шарфик -->
+                                <path d="M96 160 Q130 174 164 160 Q168 168 162 174 Q130 186 98 174 Q92 168 96 160 Z" fill="url(#scarfGrad)"/>
+                                <path d="M142 172 L154 198 L142 200 L134 175 Z" fill="#1D4ED8"/>
+
+                                <!-- Лапки -->
+                                <ellipse cx="106" cy="218" rx="14" ry="9" fill="#431407"/>
+                                <ellipse cx="154" cy="218" rx="14" ry="9" fill="#431407"/>
+                                <ellipse cx="103" cy="216" rx="5" ry="3" fill="#7C2D12"/>
+                                <ellipse cx="151" cy="216" rx="5" ry="3" fill="#7C2D12"/>
+
+                                <!-- Голова -->
+                                <g id="mascotHead">
+                                    <!-- Ліве вушко -->
+                                    <g id="earLeft" class="ear-left-idle">
+                                        <path d="M84 96 L70 36 L118 74 Z" fill="url(#foxFur)" stroke="#C2410C" stroke-width="1.5" stroke-linejoin="round"/>
+                                        <path d="M85 84 L78 48 L108 73 Z" fill="url(#earInner)"/>
+                                        <path d="M84 82 L88 68 L96 76 Z" fill="#FED7AA" opacity="0.7"/>
+                                    </g>
+
+                                    <!-- Праве вушко -->
+                                    <g id="earRight" class="ear-right-idle">
+                                        <path d="M176 96 L190 36 L142 74 Z" fill="url(#foxFur)" stroke="#C2410C" stroke-width="1.5" stroke-linejoin="round"/>
+                                        <path d="M175 84 L182 48 L152 73 Z" fill="url(#earInner)"/>
+                                        <path d="M176 82 L172 68 L164 76 Z" fill="#FED7AA" opacity="0.7"/>
+                                    </g>
+
+                                    <!-- Основна форма мордочки -->
+                                    <path d="M74 122 C74 82, 100 66, 130 66 C160 66, 186 82, 186 122 C186 150, 160 166, 130 166 C100 166, 74 150, 74 122 Z" fill="url(#foxFur)"/>
+
+                                    <!-- Пухнасті кремові щічки -->
+                                    <path d="M72 128 C78 122, 96 122, 108 134 C118 144, 122 142, 130 142 C138 142, 142 144, 152 134 C164 122, 182 122, 188 128 C184 152, 158 166, 130 166 C102 166, 76 152, 72 128 Z" fill="url(#foxCream)"/>
+
+                                    <!-- Пухнастий чубчик -->
+                                    <path d="M118 68 L130 56 L136 69 L144 62 L142 74 L120 74 Z" fill="#FB923C"/>
+
+                                    <!-- Рум'янець -->
+                                    <ellipse id="blushLeft" cx="92" cy="134" rx="10" ry="5.5" fill="#F43F5E" opacity="0.28"/>
+                                    <ellipse id="blushRight" cx="168" cy="134" rx="10" ry="5.5" fill="#F43F5E" opacity="0.28"/>
+
+                                    <!-- Носик -->
+                                    <path d="M123 130 Q130 126 137 130 Q138 136 130 139 Q122 136 123 130 Z" fill="#1E1B4B"/>
+                                    <ellipse cx="128" cy="130" rx="2.8" ry="1.5" fill="#FFFFFF" opacity="0.5"/>
+
+                                    <!-- БРОВИ (динамічні) -->
+                                    <g id="eyebrows">
+                                        <path id="browLeft" d="M96 102 Q105 97 113 102" fill="none" stroke="#7C2D12" stroke-width="3.2" stroke-linecap="round" opacity="0.75"/>
+                                        <path id="browRight" d="M147 102 Q155 97 164 102" fill="none" stroke="#7C2D12" stroke-width="3.2" stroke-linecap="round" opacity="0.75"/>
+                                    </g>
+
+                                    <!-- ОЧІ (динамічні стани) -->
+                                    <g id="eyesCalm" class="eye-blink">
+                                        <circle cx="105" cy="116" r="8.5" fill="#1E1B4B"/>
+                                        <circle cx="102.5" cy="113" r="3" fill="#FFFFFF"/>
+                                        <circle cx="108" cy="118.5" r="1.4" fill="#FFFFFF" opacity="0.8"/>
+
+                                        <circle cx="155" cy="116" r="8.5" fill="#1E1B4B"/>
+                                        <circle cx="152.5" cy="113" r="3" fill="#FFFFFF"/>
+                                        <circle cx="158" cy="118.5" r="1.4" fill="#FFFFFF" opacity="0.8"/>
+                                    </g>
+
+                                    <g id="eyesJoy" class="hidden">
+                                        <path d="M95 119 Q105 106 115 119" fill="none" stroke="#1E1B4B" stroke-width="4.5" stroke-linecap="round"/>
+                                        <path d="M145 119 Q155 106 165 119" fill="none" stroke="#1E1B4B" stroke-width="4.5" stroke-linecap="round"/>
+                                    </g>
+
+                                    <g id="eyesCaution" class="hidden">
+                                        <circle cx="105" cy="117" r="7.5" fill="#1E1B4B"/>
+                                        <circle cx="107" cy="114.5" r="2.6" fill="#FFFFFF"/>
+                                        <ellipse cx="155" cy="117" rx="8" ry="6" fill="#1E1B4B"/>
+                                        <circle cx="157" cy="115" r="2.4" fill="#FFFFFF"/>
+                                    </g>
+
+                                    <g id="eyesShock" class="hidden">
+                                        <circle cx="105" cy="116" r="11.5" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="2.5"/>
+                                        <circle cx="105" cy="116" r="4" fill="#1E1B4B"/>
+                                        <circle cx="155" cy="116" r="11.5" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="2.5"/>
+                                        <circle cx="155" cy="116" r="4" fill="#1E1B4B"/>
+                                    </g>
+
+                                    <g id="eyesSad" class="hidden">
+                                        <path d="M95 114 Q105 123 115 115" fill="none" stroke="#1E1B4B" stroke-width="4" stroke-linecap="round"/>
+                                        <path d="M145 115 Q155 123 165 114" fill="none" stroke="#1E1B4B" stroke-width="4" stroke-linecap="round"/>
+                                        <!-- Сльозинки -->
+                                        <path d="M100 124 Q96 132 100 137 Q104 132 100 124 Z" fill="#60A5FA" class="sweat-anim"/>
+                                        <path d="M160 124 Q156 132 160 137 Q164 132 160 124 Z" fill="#60A5FA" class="sweat-anim" style="animation-delay:0.8s"/>
+                                    </g>
+
+                                    <!-- РОТ (динамічний) -->
+                                    <path id="mouthPath" d="M118 145 Q125 151 130 144 Q135 151 142 145" fill="none" stroke="#431407" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <ellipse id="mouthShock" cx="130" cy="150" rx="8" ry="10" fill="#7F1D1D" stroke="#431407" stroke-width="2.5" class="hidden"/>
+                                    <path id="mouthJoy" d="M116 144 Q130 162 144 144 Z" fill="#F43F5E" stroke="#431407" stroke-width="2.5" stroke-linejoin="round" class="hidden"/>
+                                </g>
+                            </g>
+
+                            <!-- ЧАСТИНКИ: Радість (монетки та іскри) -->
+                            <g id="particlesJoy" class="hidden">
+                                <g class="particle-1">
+                                    <circle cx="52" cy="86" r="12" fill="url(#coinGold)" stroke="#FEF08A" stroke-width="1.5"/>
+                                    <text x="52" y="91" text-anchor="middle" font-size="13" font-weight="800" fill="#78350F">₴</text>
+                                </g>
+                                <g class="particle-2">
+                                    <circle cx="212" cy="96" r="10" fill="url(#coinGold)" stroke="#FEF08A" stroke-width="1.5"/>
+                                    <text x="212" y="100" text-anchor="middle" font-size="11" font-weight="800" fill="#78350F">₴</text>
+                                </g>
+                                <g class="particle-3">
+                                    <path d="M188 46 L191 54 L199 57 L191 60 L188 68 L185 60 L177 57 L185 54 Z" fill="#FDE047"/>
+                                </g>
+                                <g class="particle-1" style="animation-delay:0.9s">
+                                    <path d="M68 48 L70 54 L76 56 L70 58 L68 64 L66 58 L60 56 L66 54 Z" fill="#60A5FA"/>
+                                </g>
+                            </g>
+
+                            <!-- ЧАСТИНКИ: Сумнів (краплинка поту) -->
+                            <g id="particlesCaution" class="hidden">
+                                <path d="M188 86 Q180 100 188 106 Q196 100 188 86 Z" fill="#38BDF8" class="sweat-anim"/>
+                                <text x="58" y="88" font-size="26" font-weight="800" fill="#FBBF24" class="particle-1">?</text>
+                            </g>
+
+                            <!-- ЧАСТИНКИ: Шок (знаки оклику) -->
+                            <g id="particlesShock" class="hidden">
+                                <text x="48" y="76" font-size="32" font-weight="900" fill="#EF4444" class="particle-1">!</text>
+                                <text x="198" y="72" font-size="28" font-weight="900" fill="#F97316" class="particle-2">!</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Хмарка репліки -->
+                    <div class="flex-1 w-full max-w-sm">
+                        <div id="speechBubble" class="speech-pop relative glass-card-subtle rounded-3xl p-4 sm:p-5 border border-white/10 shadow-xl">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-1.5 flex items-center gap-1.5">
+                                <span>Фінкс каже:</span>
+                            </p>
+                            <p id="speechText" class="text-sm sm:text-base font-medium text-slate-100 leading-relaxed">
+                                Привіт! Поки що твій бюджет у безпеці. Додай витрату або дохід — побачиш мою реакцію!
+                            </p>
+                        </div>
+
+                        <!-- Швидкий тест емоцій для презентації -->
+                        <div class="mt-4">
+                            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Протестувати емоції:</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" onclick="previewMood('joy')" class="mood-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/25 transition">🤩 Радість</button>
+                                <button type="button" onclick="previewMood('calm')" class="mood-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border border-blue-400/25 transition">😌 Спокій</button>
+                                <button type="button" onclick="previewMood('caution')" class="mood-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-yellow-500/15 hover:bg-yellow-500/25 text-yellow-300 border border-yellow-400/25 transition">🤔 Сумнів</button>
+                                <button type="button" onclick="previewMood('shock')" class="mood-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-400/25 transition">😱 Шок</button>
+                                <button type="button" onclick="previewMood('sad')" class="mood-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-400/25 transition">😢 Сум</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Картки фінансових показників -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="glass-card rounded-3xl p-4 sm:p-5">
+                    <p class="text-xs font-medium text-slate-400 mb-1">Поточний баланс</p>
+                    <p id="balanceValue" class="text-2xl font-extrabold text-white tracking-tight">0 ₴</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Доходи мінус витрати</p>
+                </div>
+                <div class="glass-card rounded-3xl p-4 sm:p-5">
+                    <p class="text-xs font-medium text-slate-400 mb-1">Всього доходів</p>
+                    <p id="incomeValue" class="text-2xl font-extrabold text-emerald-400 tracking-tight">+0 ₴</p>
+                    <p class="text-[11px] text-emerald-400/70 mt-1">Надходження за період</p>
+                </div>
+                <div class="glass-card rounded-3xl p-4 sm:p-5">
+                    <p class="text-xs font-medium text-slate-400 mb-1">Всього витрат</p>
+                    <p id="expenseValue" class="text-2xl font-extrabold text-amber-400 tracking-tight">-0 ₴</p>
+                    <p class="text-[11px] text-amber-400/70 mt-1">Витрачено з бюджету</p>
+                </div>
+            </div>
+
+            <!-- Прогрес-бар місячного бюджету -->
+            <div class="glass-card rounded-3xl p-5">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <div>
+                        <h2 class="text-sm font-bold text-white">Використання місячного бюджету</h2>
+                        <p id="budgetSubtitle" class="text-xs text-slate-400 mt-0.5">0 ₴ з 25 000 ₴</p>
+                    </div>
+                    <span id="budgetPercent" class="text-lg font-extrabold text-emerald-400">0%</span>
+                </div>
+                <div class="w-full h-3.5 rounded-full bg-slate-900/90 border border-white/5 overflow-hidden">
+                    <div id="budgetBar" class="h-full rounded-full transition-all duration-700 ease-out bg-gradient-to-r from-emerald-500 to-teal-400" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-500 mt-2 font-medium">
+                    <span>0% (Економно)</span>
+                    <span>50% (Норма)</span>
+                    <span>85% (Обережно)</span>
+                    <span>100%+</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ПРАВА КОЛОНКА: Форма + Швидкі кнопки + Історія -->
+        <aside class="lg:col-span-5 flex flex-col gap-5">
+
+            <!-- Форма додавання операції -->
+            <div class="glass-card rounded-3xl p-5">
+                <h2 class="text-base font-bold text-white mb-3.5">Нова операція</h2>
+
+                <!-- Перемикач типу -->
+                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-900/90 border border-white/5 mb-4">
+                    <button id="typeExpenseBtn" type="button" onclick="setFormType('expense')" class="py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-md">Витрата</button>
+                    <button id="typeIncomeBtn" type="button" onclick="setFormType('income')" class="py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white">Дохід</button>
+                </div>
+
+                <!-- Швидкі категорії -->
+                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Швидкий вибір категорії</p>
+                <div id="quickCategories" class="flex flex-wrap gap-1.5 mb-4"></div>
+
+                <!-- Поля вводу -->
+                <form id="txForm" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="txAmount" class="block text-[11px] font-semibold text-slate-400 mb-1">Сума (₴)</label>
+                            <input id="txAmount" type="number" min="1" step="any" required placeholder="250" class="w-full rounded-2xl bg-slate-900/90 border border-white/10 px-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/60">
+                        </div>
+                        <div>
+                            <label for="txCategory" class="block text-[11px] font-semibold text-slate-400 mb-1">Категорія</label>
+                            <select id="txCategory" class="w-full rounded-2xl bg-slate-900/90 border border-white/10 px-3 py-2.5 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-blue-500/60"></select>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="txDesc" class="block text-[11px] font-semibold text-slate-400 mb-1">Опис (необов'язково)</label>
+                        <input id="txDesc" type="text" placeholder="Наприклад: Лате на мигдальному" class="w-full rounded-2xl bg-slate-900/90 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/60">
+                    </div>
+                    <button type="submit" id="submitTxBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-bold text-sm shadow-lg shadow-blue-600/25 transition active:scale-[0.98]">
+                        Додати операцію
+                    </button>
+                </form>
+            </div>
+
+            <!-- Історія транзакцій -->
+            <div class="glass-card rounded-3xl p-5 flex-1 flex flex-col max-h-[420px]">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-base font-bold text-white">Історія операцій</h2>
+                    <span id="txCountBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/5 text-slate-400">0 записів</span>
+                </div>
+                <div id="txList" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        // Категорії з іконками
+        const CATEGORIES = {
+            expense: [
+                { name: 'Кафе/Кава', icon: '☕', impulse: true },
+                { name: 'Продукти', icon: '🛒', impulse: false },
+                { name: 'Транспорт', icon: '🚕', impulse: false },
+                { name: 'Розваги', icon: '🎬', impulse: true },
+                { name: 'Шоппінг', icon: '🛍️', impulse: true },
+                { name: 'Комуналка', icon: '🏠', impulse: false }
+            ],
+            income: [
+                { name: 'Зарплата', icon: '💼' },
+                { name: 'Фриланс', icon: '💻' },
+                { name: 'Бонус', icon: '🎁' }
+            ]
+        };
+
+        // Початковий стан з реалістичними прикладами
+        let state = {
+            budget: 25000,
+            formType: 'expense',
+            selectedCategory: 'Кафе/Кава',
+            transactions: [
+                { id: 1, type: 'income', category: 'Зарплата', amount: 32000, desc: 'Аванс та основна частина', date: '24 груд' },
+                { id: 2, type: 'expense', category: 'Комуналка', amount: 3400, desc: 'Оренда та комунальні послуги', date: '25 груд' },
+                { id: 3, type: 'expense', category: 'Продукти', amount: 2850, desc: 'Закупівля на тиждень', date: '26 груд' },
+                { id: 4, type: 'expense', category: 'Кафе/Кава', amount: 195, desc: 'Капучино з круасаном', date: 'Сьогодні' }
+            ]
+        };
+
+        // Форматування валюти
+        function formatUAH(num) {
+            return new Intl.NumberFormat('uk-UA').format(Math.round(num)) + ' ₴';
+        }
+
+        // Метадані емоцій
+        const MOODS = {
+            joy: {
+                label: 'Ейфорія та захоплення',
+                badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-400/35',
+                dotClass: 'bg-amber-400',
+                glowClass: 'stage-glow-joy',
+                bodyClass: 'mascot-body-joy',
+                tailClass: 'tail-joy',
+                eyes: 'eyesJoy',
+                mouth: 'mouthJoy',
+                particles: 'particlesJoy',
+                browL: 'M96 96 Q105 90 113 96',
+                browR: 'M147 96 Q155 90 164 96',
+                blushOpacity: '0.55',
+                defaultText: 'Оце я розумію! Хвостик вже пропелером! Так тримати! 🎉'
+            },
+            calm: {
+                label: 'Спокій та задоволення',
+                badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-400/30',
+                dotClass: 'bg-blue-400',
+                glowClass: 'stage-glow-calm',
+                bodyClass: 'mascot-body-calm',
+                tailClass: 'tail-calm',
+                eyes: 'eyesCalm',
+                mouth: 'mouthPath',
+                particles: null,
+                browL: 'M96 102 Q105 97 113 102',
+                browR: 'M147 102 Q155 97 164 102',
+                blushOpacity: '0.28',
+                defaultText: 'Все під контролем! Люблю, коли цифри сходяться так красиво.'
+            },
+            caution: {
+                label: 'Задумливість та сумнів',
+                badgeClass: 'bg-yellow-500/15 text-yellow-300 border-yellow-400/30',
+                dotClass: 'bg-yellow-400',
+                glowClass: 'stage-glow-caution',
+                bodyClass: 'mascot-body-caution',
+                tailClass: 'tail-calm',
+                eyes: 'eyesCaution',
+                mouth: 'mouthPath',
+                particles: 'particlesCaution',
+                browL: 'M95 103 L113 101',
+                browR: 'M147 96 Q155 92 164 99',
+                blushOpacity: '0.15',
+                defaultText: 'Хм... бюджет вже трохи схуд. Точно потрібна ця покупка?'
+            },
+            shock: {
+                label: 'Шок та паніка',
+                badgeClass: 'bg-red-500/20 text-red-300 border-red-400/35',
+                dotClass: 'bg-red-400',
+                glowClass: 'stage-glow-shock',
+                bodyClass: 'mascot-body-shock',
+                tailClass: 'tail-sad',
+                eyes: 'eyesShock',
+                mouth: 'mouthShock',
+                particles: 'particlesShock',
+                browL: 'M94 94 Q105 88 114 96',
+                browR: 'M146 96 Q155 88 166 94',
+                blushOpacity: '0.10',
+                defaultText: 'Ой-ой! Гаманець щойно зойкнув! Може, зробимо паузу?'
+            },
+            sad: {
+                label: 'Сум та бідкання',
+                badgeClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/35',
+                dotClass: 'bg-indigo-400',
+                glowClass: 'stage-glow-sad',
+                bodyClass: 'mascot-body-sad',
+                tailClass: 'tail-sad',
+                eyes: 'eyesSad',
+                mouth: 'mouthPath',
+                particles: null,
+                browL: 'M95 96 L113 103',
+                browR: 'M147 103 L165 96',
+                blushOpacity: '0.12',
+                defaultText: 'Ех... до кінця місяця ще далеко, а бюджет вже на нулі. Тримаймося!'
+            }
+        };
+
+        // Застосування емоції до SVG та UI
+        function setMascotMood(moodKey, customSpeech = null) {
+            const m = MOODS[moodKey] || MOODS.calm;
+
+            // Бейдж та світіння
+            const badge = document.getElementById('moodBadge');
+            badge.className = `inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all duration-300 ${m.badgeClass}`;
+            document.getElementById('moodDot').className = `w-2 h-2 rounded-full animate-pulse ${m.dotClass}`;
+            document.getElementById('moodLabel').textContent = m.label;
+            document.getElementById('stageGlow').className = `absolute inset-0 transition-all duration-700 pointer-events-none ${m.glowClass}`;
+
+            // Анімація тіла і хвоста
+            document.getElementById('mascotBody').setAttribute('class', m.bodyClass);
+            document.getElementById('mascotTail').setAttribute('class', m.tailClass);
+
+            // Очі
+            ['eyesCalm', 'eyesJoy', 'eyesCaution', 'eyesShock', 'eyesSad'].forEach(id => {
+                document.getElementById(id).classList.toggle('hidden', id !== m.eyes);
+            });
+
+            // Рот
+            const mouthPath = document.getElementById('mouthPath');
+            const mouthShock = document.getElementById('mouthShock');
+            const mouthJoy = document.getElementById('mouthJoy');
+            mouthPath.classList.toggle('hidden', m.mouth !== 'mouthPath');
+            mouthShock.classList.toggle('hidden', m.mouth !== 'mouthShock');
+            mouthJoy.classList.toggle('hidden', m.mouth !== 'mouthJoy');
+
+            if (moodKey === 'sad') {
+                mouthPath.setAttribute('d', 'M118 153 Q130 143 142 153');
+            } else if (moodKey === 'caution') {
+                mouthPath.setAttribute('d', 'M121 148 Q130 146 139 149');
+            } else {
+                mouthPath.setAttribute('d', 'M118 145 Q125 151 130 144 Q135 151 142 145');
+            }
+
+            // Брови і рум'янець
+            document.getElementById('browLeft').setAttribute('d', m.browL);
+            document.getElementById('browRight').setAttribute('d', m.browR);
+            document.getElementById('blushLeft').setAttribute('opacity', m.blushOpacity);
+            document.getElementById('blushRight').setAttribute('opacity', m.blushOpacity);
+
+            // Частинки
+            ['particlesJoy', 'particlesCaution', 'particlesShock'].forEach(id => {
+                document.getElementById(id).classList.toggle('hidden', id !== m.particles);
+            });
+
+            // Репліка з анімацією появи
+            const bubble = document.getElementById('speechBubble');
+            const textEl = document.getElementById('speechText');
+            textEl.textContent = customSpeech || m.defaultText;
+            bubble.classList.remove('speech-pop');
+            void bubble.offsetWidth;
+            bubble.classList.add('speech-pop');
+        }
+
+        // Публічна функція для кнопок тестування
+        function previewMood(moodKey) {
+            setMascotMood(moodKey);
+        }
+
+        // Генерація дотепної репліки під конкретну операцію
+        function getSmartReaction(tx, usagePercent) {
+            if (tx.type === 'income') {
+                if (tx.category === 'Зарплата') return `Ура, +${formatUAH(tx.amount)}! Час відкласти трішки на мрію (і не все спустити на каву).`;
+                if (tx.category === 'Фриланс') return `Круто! Додаткові ${formatUAH(tx.amount)} за фриланс — ти справжній профі!`;
+                return `Ого, бонус ${formatUAH(tx.amount)}! Хвостик вже крутиться від щастя!`;
+            }
+
+            // Реакції на витрати
+            if (tx.category === 'Кафе/Кава') return `О, знову кава на ${formatUAH(tx.amount)}? Сподіваюся, вона хоча б з корицею!`;
+            if (tx.category === 'Шоппінг' && tx.amount > state.budget * 0.15) return `Ой-ой, -${formatUAH(tx.amount)} на шоппінг! Гаманець щойно зойкнув!`;
+            if (tx.category === 'Розваги') return `Розваги на ${formatUAH(tx.amount)} — це святе, але стежмо за лімітом!`;
+            if (tx.category === 'Продукти') return `Продукти на ${formatUAH(tx.amount)} — правильна інвестиція в енергію.`;
+            if (tx.category === 'Комуналка') return `Комуналка сплачена (-${formatUAH(tx.amount)}). Мінус один клопіт!`;
+
+            if (usagePercent > 100) return `Упс... бюджет перевищено (${Math.round(usagePercent)}%). Режим економії активовано!`;
+            if (tx.amount > state.budget * 0.2) return `Ого, велика витрата (${formatUAH(tx.amount)})! Я аж підстрибнув від несподіванки.`;
+            if (usagePercent > 75) return `Записав -${formatUAH(tx.amount)}. Бюджет вже заповнений на ${Math.round(usagePercent)}%, будь обережніше!`;
+            return `Записано -${formatUAH(tx.amount)} (${tx.category}). Рухаємося далі впевнено!`;
+        }
+
+        // Розрахунок метрик та оновлення UI
+        function updateDashboard(lastTx = null) {
+            const totalIncome = state.transactions
+                .filter(t => t.type === 'income')
+                .reduce((acc, t) => acc + t.amount, 0);
+
+            const totalExpense = state.transactions
+                .filter(t => t.type === 'expense')
+                .reduce((acc, t) => acc + t.amount, 0);
+
+            const balance = totalIncome - totalExpense;
+            const usagePercent = state.budget > 0 ? (totalExpense / state.budget) * 100 : 0;
+
+            document.getElementById('budgetDisplay').textContent = formatUAH(state.budget);
+            document.getElementById('balanceValue').textContent = formatUAH(balance);
+            document.getElementById('incomeValue').textContent = '+' + formatUAH(totalIncome);
+            document.getElementById('expenseValue').textContent = '-' + formatUAH(totalExpense);
+            document.getElementById('budgetSubtitle').textContent = `${formatUAH(totalExpense)} з ${formatUAH(state.budget)}`;
+            document.getElementById('budgetPercent').textContent = `${Math.round(usagePercent)}%`;
+
+            // Прогрес-бар колір
+            const bar = document.getElementById('budgetBar');
+            const pctText = document.getElementById('budgetPercent');
+            bar.style.width = `${Math.min(usagePercent, 100)}%`;
+
+            if (usagePercent > 90) {
+                bar.className = 'h-full rounded-full transition-all duration-700 ease-out bg-gradient-to-r from-red-500 to-rose-400';
+                pctText.className = 'text-lg font-extrabold text-red-400';
+            } else if (usagePercent > 65) {
+                bar.className = 'h-full rounded-full transition-all duration-700 ease-out bg-gradient-to-r from-amber-500 to-yellow-400';
+                pctText.className = 'text-lg font-extrabold text-amber-400';
+            } else {
+                bar.className = 'h-full rounded-full transition-all duration-700 ease-out bg-gradient-to-r from-emerald-500 to-teal-400';
+                pctText.className = 'text-lg font-extrabold text-emerald-400';
+            }
+
+            // Вибір настрою маскота
+            let mood = 'calm';
+            if (lastTx && lastTx.type === 'income') {
+                mood = 'joy';
+            } else if (usagePercent > 100 || balance < 0) {
+                mood = 'sad';
+            } else if (lastTx && lastTx.type === 'expense' && (lastTx.amount >= state.budget * 0.2 || (usagePercent > 75 && ['Розваги', 'Шоппінг', 'Кафе/Кава'].includes(lastTx.category)))) {
+                mood = 'shock';
+            } else if (usagePercent >= 70) {
+                mood = 'caution';
+            } else if (usagePercent < 40) {
+                mood = 'joy';
+            }
+
+            const reaction = lastTx ? getSmartReaction(lastTx, usagePercent) : null;
+            setMascotMood(mood, reaction);
+
+            renderHistory();
+        }
+
+        // Рендер історії
+        function renderHistory() {
+            const list = document.getElementById('txList');
+            document.getElementById('txCountBadge').textContent = `${state.transactions.length} записів`;
+
+            if (state.transactions.length === 0) {
+                list.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">Поки немає операцій. Додайте першу!</div>`;
+                return;
+            }
+
+            list.innerHTML = state.transactions.slice().reverse().map(tx => {
+                const catList = CATEGORIES[tx.type] || [];
+                const catObj = catList.find(c => c.name === tx.category);
+                const icon = catObj ? catObj.icon : (tx.type === 'income' ? '💰' : '💸');
+                const isIncome = tx.type === 'income';
+
+                return `
+                    <div class="group flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-900/60 hover:bg-slate-800/70 border border-white/5 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg bg-white/5 flex-shrink-0">${icon}</div>
+                            <div class="min-w-0">
+                                <p class="text-sm font-semibold text-white truncate">${tx.category}</p>
+                                <p class="text-[11px] text-slate-400 truncate">${tx.desc || tx.date}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5 flex-shrink-0">
+                            <span class="text-sm font-bold ${isIncome ? 'text-emerald-400' : 'text-amber-400'}">
+                                ${isIncome ? '+' : '-'}${formatUAH(tx.amount)}
+                            </span>
+                            <button type="button" onclick="deleteTransaction(${tx.id})" class="opacity-60 group-hover:opacity-100 p-1.5 rounded-lg hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition" title="Видалити">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="3 6 5 6 21 6"/>
+                                    <path d="M19 6l-1 14H6L5 6m5 0V4h4v2"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Перемикач типу форми
+        function setFormType(type) {
+            state.formType = type;
+            const expBtn = document.getElementById('typeExpenseBtn');
+            const incBtn = document.getElementById('typeIncomeBtn');
+
+            if (type === 'expense') {
+                expBtn.className = 'py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-md';
+                incBtn.className = 'py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white';
+            } else {
+                incBtn.className = 'py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 shadow-md';
+                expBtn.className = 'py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white';
+            }
+
+            state.selectedCategory = CATEGORIES[type][0].name;
+            renderCategories();
+        }
+
+        // Рендер швидких категорій і select
+        function renderCategories() {
+            const list = CATEGORIES[state.formType];
+            const quick = document.getElementById('quickCategories');
+            const select = document.getElementById('txCategory');
+
+            quick.innerHTML = list.map(c => {
+                const active = c.name === state.selectedCategory;
+                return `
+                    <button type="button" onclick="selectCategory('${c.name}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                        active
+                            ? 'bg-blue-500/25 text-blue-200 border-blue-400/50'
+                            : 'bg-white/5 text-slate-300 border-white/5 hover:bg-white/10'
+                    }">
+                        ${c.icon} ${c.name}
+                    </button>
+                `;
+            }).join('');
+
+            select.innerHTML = list.map(c =>
+                `<option value="${c.name}" ${c.name === state.selectedCategory ? 'selected' : ''}>${c.icon} ${c.name}</option>`
+            ).join('');
+        }
+
+        function selectCategory(name) {
+            state.selectedCategory = name;
+            renderCategories();
+        }
+
+        // Видалення транзакції
+        function deleteTransaction(id) {
+            state.transactions = state.transactions.filter(t => t.id !== id);
+            updateDashboard();
+        }
+
+        // Обробник форми
+        document.getElementById('txForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const amountVal = parseFloat(document.getElementById('txAmount').value);
+            const categoryVal = document.getElementById('txCategory').value;
+            const descVal = document.getElementById('txDesc').value.trim();
+
+            if (!amountVal || amountVal <= 0) return;
+
+            const newTx = {
+                id: Date.now(),
+                type: state.formType,
+                category: categoryVal,
+                amount: amountVal,
+                desc: descVal,
+                date: 'Щойно'
+            };
+
+            state.transactions.push(newTx);
+            document.getElementById('txAmount').value = '';
+            document.getElementById('txDesc').value = '';
+            updateDashboard(newTx);
+        });
+
+        document.getElementById('txCategory').addEventListener('change', function(e) {
+            state.selectedCategory = e.target.value;
+            renderCategories();
+        });
+
+        // Модалка бюджету
+        const budgetModal = document.getElementById('budgetModal');
+        document.getElementById('editBudgetBtn').addEventListener('click', () => {
+            document.getElementById('budgetInput').value = state.budget;
+            budgetModal.classList.remove('hidden');
+            budgetModal.classList.add('flex');
+        });
+        document.getElementById('cancelBudgetBtn').addEventListener('click', () => {
+            budgetModal.classList.add('hidden');
+            budgetModal.classList.remove('flex');
+        });
+        document.getElementById('saveBudgetBtn').addEventListener('click', () => {
+            const val = parseFloat(document.getElementById('budgetInput').value);
+            if (val && val >= 100) {
+                state.budget = val;
+                updateDashboard();
+            }
+            budgetModal.classList.add('hidden');
+            budgetModal.classList.remove('flex');
+        });
+
+        // Старт додатку
+        renderCategories();
+        updateDashboard();
+    </script>
+</body>
+</html>
