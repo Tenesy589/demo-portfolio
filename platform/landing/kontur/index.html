@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Контур — демо платформи</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a shipped B2B product shown to a client in negotiations
+   IDEA a security operations console: order desk, closed executor channel, coordinator room
+   PICTURE the live app itself, three roles sharing one state
+   COLOUR graphite header band, white working surface, signal red-orange accent, green/amber for SLA
+   TYPE Inter Tight display + Inter text
+   LAYOUT header with role tabs; work area + side panel on laptop, stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1012);--panel:light-dark(#f4f5f3,#151b1e);--card:light-dark(#ffffff,#1a2125);--ink:light-dark(#0e1417,#eef2f1);--mute:light-dark(#5a666b,#97a3a8);--line:light-dark(#dde2df,#283236);--acc:light-dark(#d9411f,#ff6b4a);--accbg:light-dark(#fdebe6,#3a1d16);--ok:light-dark(#1b7a4d,#4cc38a);--okbg:light-dark(#e3f4ea,#13301f);--warn:light-dark(#a86a0c,#f2b84b);--warnbg:light-dark(#fbf0dc,#342710);--band:#10171a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(26px,3.4vw,36px)}h2{font-size:22px}h3{font-size:17px}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.top{background:var(--band);color:#fff;padding:0 max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px "Inter Tight",sans-serif;color:#fff}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.tab{background:transparent;color:#b9c4c8;border:0;border-radius:8px;padding:10px 14px;min-height:44px;font-weight:500}
+.tab:hover{color:#fff;background:#1d272b}
+.tab[aria-pressed=true]{background:#fff;color:#10171a}
+.note{background:var(--panel);border-bottom:1px solid var(--line);padding:8px max(4vw,16px);font-size:13px;color:var(--mute)}
+main{padding:28px max(4vw,16px) 64px;max-width:1320px;margin:0 auto}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.mute{color:var(--mute)}.sm{font-size:13px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+.btn{white-space:nowrap;flex:none;border:0;border-radius:10px;padding:12px 18px;min-height:44px;font-weight:600;background:var(--ink);color:var(--bg)}
+.btn.acc{background:var(--acc);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.steps{display:flex;gap:6px;margin:14px 0 22px;flex-wrap:wrap}
+.steps span{font-size:13px;padding:6px 12px;border-radius:99px;background:var(--panel);color:var(--mute);border:1px solid var(--line)}
+.steps span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.svcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.svc{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;color:var(--ink);min-height:150px}
+.svc:hover{border-color:var(--acc)}
+.svc b{font:600 16px "Inter Tight",sans-serif}
+.svc .foot{margin-top:auto;display:flex;justify-content:space-between;font-size:13px;gap:8px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--panel);color:var(--mute);white-space:nowrap}
+.t-auto{background:var(--okbg);color:var(--ok)}.t-field{background:var(--accbg);color:var(--acc)}.t-partner{background:var(--warnbg);color:var(--warn)}
+.form{display:grid;gap:16px;max-width:640px}
+.form label{display:grid;gap:6px;font-weight:500}
+.chk{display:flex!important;grid-template-columns:none;align-items:center;gap:10px;font-weight:400!important}
+.chk input{width:20px;height:20px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input[type=range]{padding:0;border:0;accent-color:var(--acc);height:28px}
+.sum{position:sticky;top:16px}
+.price{font:700 clamp(30px,4vw,40px) "Inter Tight",sans-serif;white-space:nowrap}
+.list{display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}
+.list li{display:flex;gap:10px;align-items:flex-start}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute);flex:none;margin-top:8px}
+.d-ok{background:var(--ok)}.d-warn{background:var(--warn)}.d-bad{background:var(--acc)}
+.ord{display:grid;gap:8px}
+.ord button{all:unset;cursor:pointer;display:grid;gap:4px;padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.ord button:hover{border-color:var(--acc)}
+.ord button:focus-visible{outline:2px solid var(--acc)}
+.meter{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--ok),var(--warn),var(--acc));position:relative;margin:14px 0 6px}
+.meter i{position:absolute;top:-5px;width:4px;height:20px;background:var(--ink);border-radius:2px}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;font-size:15px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.bars{display:grid;gap:8px}
+.bars div{display:grid;grid-template-columns:44px minmax(0,1fr) 84px;gap:10px;align-items:center;font-size:14px}
+.bars s{display:block;height:14px;background:var(--ink);border-radius:3px;text-decoration:none}
+.bars em{font-style:normal;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chkrun li{transition:opacity .3s}
+.sla{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.sla s{display:block;height:100%;background:var(--ok);text-decoration:none}
+.sla.w s{background:var(--warn)}.sla.b s{background:var(--acc)}
+.big{font:700 clamp(32px,5vw,44px) "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chat{display:grid;gap:8px;max-height:260px;overflow:auto;padding:4px}
+.msg{max-width:85%;padding:8px 12px;border-radius:12px;background:var(--panel);font-size:15px;overflow-wrap:anywhere}
+.msg.me{justify-self:end;background:var(--ink);color:var(--bg)}
+.msg.sys{justify-self:center;background:var(--accbg);color:var(--acc);font-size:13px;max-width:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin:18px 0 24px}
+.kpi .big{font-size:36px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--mute);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stage{display:flex;gap:10px;align-items:center;padding:8px 0}
+.stage i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-style:normal;font-size:12px}
+.stage.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+.stage.cur i{border-color:var(--acc)}
+.timeline{display:grid;gap:0;margin:16px 0}
+.g-ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start;margin-top:22px}
+.g-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px;margin-top:16px}
+@media(max-width:900px){.grid2,.g-ex{grid-template-columns:minmax(0,1fr)}.sum{position:static}}
+@media(max-width:600px){main{padding-top:20px}.tabs{margin-left:0;width:100%}.tab{flex:1;padding:10px 6px}.top{padding-block:10px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left}.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin-bottom:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2 25 8v12l-11 6L3 20V8z" fill="none" stroke="#ff6b4a" stroke-width="2.5"/><path d="M14 8.5 20 12v6l-6 3.5L8 18v-6z" fill="#fff"/></svg>Контур</div>
+  <nav class="tabs" aria-label="Роль">
+    <button class="tab" data-role="client">Клієнт</button>
+    <button class="tab" data-role="exec">Виконавець</button>
+    <button class="tab" data-role="coord">Координатор</button>
+  </nav>
+</header>
+<div class="note">Клікабельне демо за концепцією «Екосистема комплексної безпеки». Компанії, люди, суми й реєстрові дані вигадані. Три ролі працюють з одними й тими ж замовленнями: дія в одній ролі відразу видно в інших.</div>
+<main id="app"></main>
+<script>
+{
+const now=Date.now(),H=36e5,M=6e4,ME='В-0217';
+const SV=[
+{id:'exp',t:'Експрес-перевірка компанії',d:'ЄДР, суди, виконавчі провадження, борги, Prozorro, санкції',kind:'auto',price:490,eta:'1–5 хв',hrs:0,w:['Автоматичний збір з державних реєстрів','Оцінка ризику контрагента','PDF-довідка в кабінеті']},
+{id:'hr',t:'Перевірка кандидата',d:'HR-скринінг: суди, борги, публічні ризики',kind:'auto',price:690,eta:'до 10 хв',hrs:0,w:['Перевірка за ПІБ та ІПН','Судові справи та виконавчі провадження','Довідка для HR']},
+{id:'osint',t:'Поглиблений OSINT-аудит',d:'Бенефіціари, зв’язки, репутація, медіа',kind:'field',price:9500,eta:'3 дні',hrs:72,w:['Структура власності та кінцеві бенефіціари','Пов’язані особи та компанії','Репутаційний і медіа-аналіз','Аналітичний звіт з висновками']},
+{id:'site',t:'Виїзна перевірка адреси',d:'Фактична діяльність, фотофіксація на місці',kind:'field',price:3500,eta:'48 год',hrs:48,w:['Виїзд оперативної групи','Фотофіксація фасаду, входу, вивісок','Звіт про фактичний стан']},
+{id:'poly',t:'Поліграф',d:'Психофізіологічне дослідження',kind:'field',price:4200,eta:'72 год',hrs:72,w:['Підготовка питальника з замовником','Дослідження з поліграфологом','Висновок спеціаліста']},
+{id:'tscm',t:'Перевірка на закладні пристрої',d:'Офіс, житло або авто (TSCM)',kind:'partner',price:0,eta:'за графіком',hrs:96,w:['Ліцензована TSCM-перевірка партнером','Радіочастотне та візуальне обстеження','Акт обстеження']},
+{id:'cyber',t:'Аудит цифрового периметра',d:'Витоки даних, вразливості, домени',kind:'partner',price:18000,eta:'5 днів',hrs:120,w:['Пошук витоків корпоративних даних','Сканування зовнішнього периметра','Звіт з рекомендаціями']},
+{id:'guard',t:'Охорона та супровід',d:'Об’єкти, ГШР, супровід вантажів і осіб',kind:'partner',price:0,eta:'від 24 год',hrs:24,w:['Підбір охоронного партнера','Розстановка постів','Щоденний звіт']}];
+const KL={auto:'Автоматично',field:'Виконавці',partner:'Партнер'};
+const svc=id=>SV.find(s=>s.id===id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fm=n=>n.toLocaleString('uk-UA').replace(/,/g,' ')+' ₴';
+let orders=[
+{id:1041,sv:'site',place:'Київ, Оболонський р-н',brief:'Перевірити фактичну діяльність складу за адресою реєстрації контрагента; фото фасаду, входу, вивіски.',status:'work',ex:ME,fee:3500,due:now+5*H,total:48*H,stage:1,mine:true},
+{id:1042,sv:'osint',place:'Дистанційно',brief:'Кінцеві бенефіціари групи компаній, пов’язані особи.',status:'work',ex:'А-0088',fee:9500,due:now+38*M,total:72*H,stage:1},
+{id:1043,sv:'poly',place:'Київ, Печерський р-н',brief:'Перевірка кандидата на посаду фінансового директора.',status:'review',ex:'П-0031',fee:4200,due:now+20*H,total:72*H,stage:3},
+{id:1044,sv:'tscm',place:'Київ, офіс 240 м²',brief:'Перевірка переговорної та кабінету керівника.',status:'partner',ex:'Партнер ТЗІ',fee:12100,due:now+60*H,total:96*H,stage:0},
+{id:1045,sv:'exp',place:'Автоматично',brief:'ЄДРПОУ 41234567',status:'done',ex:'Система',fee:490,due:now,total:1,stage:3,code:'41234567',mine:true},
+{id:1047,sv:'site',place:'Київ, Печерський р-н',brief:'Чи працює офіс за юридичною адресою: вивіска, персонал, відвідувачі. Фото з публічного простору.',status:'channel',ex:'',fee:3500,due:now+44*H,total:48*H,stage:0},
+{id:1048,sv:'site',place:'Бровари',brief:'Наявність техніки та складу на території, фото з-за периметра.',status:'channel',ex:'',fee:4100,due:now+30*H,total:48*H,stage:0},
+{id:1049,sv:'poly',place:'Київ, Шевченківський р-н',brief:'Службове розслідування, 2 особи.',status:'taken',ex:'П-0102',fee:8400,due:now+70*H,total:72*H,stage:0}];
+let chats={1041:[{f:'c',t:'Доброго дня. Додайте, будь ласка, фото входу та графіку роботи, якщо він вивішений.'},{f:'me',t:'Прийнято, буду на місці сьогодні о 15:00.'}],1043:[{f:'sys',t:'Повідомлення заблоковано: передача контактів заборонена'}]};
+let log=[{at:now-42*M,k:'af',t:'Антифрод: у чаті #1043 заблоковано повідомлення з номером телефону'},{at:now-15*M,k:'sla',t:'#1042: до дедлайну менше години, проміжний етап не оновлено'}];
+let role='client',step=0,sel=null,brief={},view=null,active=1041,nextId=1050,cur=null;
+const app=document.getElementById('app');
+const ST={channel:['У каналі виконавців','t-field'],taken:['Взято іншим','t-partner'],work:['В роботі','t-field'],review:['На перевірці','t-partner'],done:['Готово','t-auto'],partner:['У партнера','t-partner'],run:['Генерується','t-auto']};
+const tag=s=>`<span class="tag ${ST[s][1]}">${ST[s][0]}</span>`;
+const left=o=>{const r=o.due-Date.now();if(r<=0)return'прострочено';const h=Math.floor(r/H),m=Math.floor(r%H/M),s=Math.floor(r%M/1e3);return h?`${h} год ${m} хв`:`${m}:${String(s).padStart(2,'0')}`};
+const slaCls=o=>{const r=o.due-Date.now();return r<H?'b':r<o.total*.25?'w':''};
+const slaBar=o=>`<div class="sla ${slaCls(o)}" data-bar="${o.id}"><s style="width:${Math.max(2,Math.min(100,(o.due-Date.now())/o.total*100))}%"></s></div>`;
+const price=()=>{if(!sel)return 0;let p=sel.price;if(sel.id==='tscm')p=2500+(+brief.area||0)*40+(+brief.veh||0)*3200;if(sel.id==='guard')p=(+brief.posts||1)*(+brief.days||1)*2800;if(brief.urgent&&sel.kind!=='auto')p*=1.3;return Math.round(p/10)*10};
+const addLog=(k,t)=>log.unshift({at:Date.now(),k,t});
+
+function setRole(r){role=r;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.role===r));render();window.scrollTo({top:0})}
+
+function render(){app.innerHTML=role==='client'?client():role==='exec'?exec():coord();if(role==='exec'){const c=app.querySelector('.chat');if(c)c.scrollTop=c.scrollHeight}}
+
+/* ---------- CLIENT ---------- */
+function myOrders(){const l=orders.filter(o=>o.mine).sort((a,b)=>b.id-a.id);return `<aside class="panel"><h3>Мої замовлення</h3><div class="ord" style="margin-top:12px">${l.map(o=>`<button data-open="${o.id}"><span class="row sp"><b>#${o.id}</b>${tag(o.status)}</span><span>${esc(svc(o.sv).t)}</span><span class="sm mute">${o.status==='done'?'Звіт доступний':o.status==='work'||o.status==='channel'?'Залишилось '+`<span data-due="${o.id}">${left(o)}</span>`:'Очікує'}</span></button>`).join('')}</div><p class="sm mute" style="margin:14px 0 0">Оплата виконавцю заморожена на рахунку платформи, доки координатор не прийме звіт.</p></aside>`}
+function client(){
+ const names=['Послуга','Бриф','Оплата','Результат'];
+ const st=`<div class="steps">${names.map((n,i)=>`<span class="${i===step?'on':''}">${i+1}. ${n}</span>`).join('')}</div>`;
+ let body='';
+ if(view){body=report(orders.find(o=>o.id===view))}
+ else if(step===0){body=`<h1>Що потрібно перевірити?</h1>${st}<div class="svcs">${SV.map(s=>`<button class="svc" data-svc="${s.id}"><span class="tag t-${s.kind}">${KL[s.kind]}</span><b>${s.t}</b><span class="sm mute">${s.d}</span><span class="foot"><span>${s.price?'від '+fm(s.price):'калькулятор'}</span><span class="mute">${s.eta}</span></span></button>`).join('')}</div>`}
+ else if(step===1){body=`<h1>${sel.t}</h1>${st}<div class="grid2"><form class="form" id="brief">${fields()}${sel.kind!=='auto'?`<div><div style="font-weight:500;margin-bottom:6px">Терміновість</div><div class="seg"><button type="button" data-urg="0" aria-pressed="${!brief.urgent}">Стандарт · ${sel.eta}</button><button type="button" data-urg="1" aria-pressed="${!!brief.urgent}">Терміново · +30%</button></div></div>`:''}<div class="row"><button type="button" class="btn ghost" data-step="0">Назад</button><button type="button" class="btn acc" data-step="2">Далі</button></div></form>${summary(false)}</div>`}
+ else if(step===2){body=`<h1>Перевірте замовлення</h1>${st}<div class="grid2"><div class="panel"><h3>Перелік робіт</h3><ul class="list">${sel.w.map(w=>`<li><span class="dot d-ok"></span>${w}</li>`).join('')}</ul><dl class="kv">${briefKV()}<dt>Дедлайн</dt><dd>${brief.urgent?'скорочений, '+sel.eta+' −30%':sel.eta}</dd><dt>Виконання</dt><dd>${sel.kind==='auto'?'Система, без участі людей':sel.kind==='field'?'Верифікований виконавець із закритого каналу':'Ліцензований партнер платформи'}</dd></dl><div class="row" style="margin-top:20px"><button class="btn ghost" data-step="1">Змінити бриф</button></div></div>${summary(true)}</div>`}
+ else{const o=orders.find(x=>x.id===cur);body=o.status==='run'?running(o):placed(o)}
+ return view||step===3?`<div class="grid2"><div>${body}</div>${myOrders()}</div>`:body+(step===0?`<div style="margin-top:28px">${myOrders()}</div>`:'')}
+function fields(){const b=brief,s=sel.id;
+ if(s==='exp')return `<label>ЄДРПОУ компанії або ІПН ФОП<input id="f-code" data-f="code" value="${esc(b.code||'')}" inputmode="numeric" placeholder="8 або 10 цифр"></label><p class="sm mute" style="margin:0">Для демо підійде будь-який номер, дані згенеруються умовні.</p>`;
+ if(s==='hr')return `<label>ПІБ кандидата<input id="f-name" data-f="name" value="${esc(b.name||'')}"></label><label>ІПН (за згодою кандидата)<input id="f-code" data-f="code" value="${esc(b.code||'')}" inputmode="numeric"></label><label class="chk"><input type="checkbox" id="f-consent" data-f="consent" ${b.consent?'checked':''}>Є письмова згода кандидата на перевірку</label>`;
+ if(s==='site')return `<label>Адреса об’єкта<input id="f-addr" data-f="addr" value="${esc(b.addr||'')}"></label><div style="font-weight:500">Що зафіксувати</div>${['Фактична діяльність за адресою','Фото фасаду, входу, вивіски','Наявність персоналу та відвідувачів','Техніка або склад на території'].map((t,i)=>`<label class="chk"><input type="checkbox" id="f-c${i}" data-f="c${i}" ${b['c'+i]?'checked':''}>${t}</label>`).join('')}<label>Коментар для виконавця<textarea id="f-note" data-f="note">${esc(b.note||'')}</textarea></label>`;
+ if(s==='tscm')return `<div><div style="font-weight:500;margin-bottom:6px">Об’єкт</div><div class="seg">${['Офіс','Житло','Лише авто'].map(t=>`<button type="button" data-obj="${t}" aria-pressed="${(b.obj||'Офіс')===t}">${t}</button>`).join('')}</div></div><label>Площа приміщень: <span id="v-area">${b.area} м²</span><input type="range" id="f-area" data-f="area" min="0" max="1000" step="10" value="${b.area}"></label><label>Автомобілів для перевірки<input type="number" id="f-veh" data-f="veh" min="0" max="20" value="${b.veh}"></label>`;
+ if(s==='guard')return `<label>Кількість постів<input type="number" id="f-posts" data-f="posts" min="1" max="30" value="${b.posts}"></label><label>Днів охорони<input type="number" id="f-days" data-f="days" min="1" max="365" value="${b.days}"></label><label>Адреса об’єкта<input id="f-addr" data-f="addr" value="${esc(b.addr||'')}"></label>`;
+ return `<label>Опишіть задачу своїми словами<textarea id="f-note" data-f="note">${esc(b.note||'')}</textarea></label><label>Об’єкт перевірки (компанія, особа, домен)<input id="f-obj" data-f="obj" value="${esc(b.obj||'')}"></label>`}
+function briefKV(){const b=brief;const r=[];if(b.code)r.push(['Код',b.code]);if(b.name)r.push(['Кандидат',b.name]);if(b.addr)r.push(['Адреса',b.addr]);if(sel.id==='tscm')r.push(['Об’єкт',`${b.obj||'Офіс'}, ${b.area} м², авто: ${b.veh}`]);if(sel.id==='guard')r.push(['Обсяг',`${b.posts} пост(и) × ${b.days} дн.`]);if(b.obj&&sel.id!=='tscm')r.push(['Об’єкт',b.obj]);return r.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}
+function summary(pay){return `<aside class="panel sum"><div class="sm mute">${esc(sel.t)}</div><div class="price" id="price">${fm(price())}</div><div class="sm mute">Фіксована ціна · ${brief.urgent?'терміново':sel.eta}</div><ul class="list sm">${sel.w.slice(0,3).map(w=>`<li><span class="dot"></span>${w}</li>`).join('')}</ul>${pay?`<button class="btn acc" style="width:100%" data-pay>Оплатити ${fm(price())}</button><p class="sm mute" style="margin:10px 0 0">Демо: оплата імітується. Кошти тримаються на рахунку платформи до прийняття звіту.</p>`:''}</aside>`}
+function running(o){const src=['ЄДР: реєстраційні дані','Судовий реєстр','Виконавчі провадження (АСВП)','Податковий борг','Prozorro: тендерна історія','Санкційні списки та PEP'];return `<h1>Формуємо довідку</h1><p class="mute">Замовлення #${o.id}. Система опитує джерела, людина не залучена.</p><div class="panel"><ul class="list chkrun">${src.map((s,i)=>`<li id="src${i}" style="opacity:.35"><span class="dot"></span>${s}</li>`).join('')}</ul></div>`}
+function placed(o){const s=svc(o.sv);const at={channel:1,work:2,review:3,done:4,partner:1}[o.status]??1;const tl=o.status==='partner'?['Оплачено','Передано ліцензованому партнеру','Координатор узгоджує дату','Акт обстеження в кабінеті']:['Оплачено, кошти в escrow','У закритому каналі виконавців','Виконавець узяв в роботу','Перевірка звіту координатором','Звіт готовий'];return `<h1>Замовлення #${o.id} прийнято</h1><p class="mute">${esc(s.t)} · ${fm(o.fee)}</p><div class="panel"><div class="timeline">${tl.map((t,i)=>`<div class="stage ${i<at||o.status==='done'?'done':i===at?'cur':''}"><i>${i<at||o.status==='done'?'✓':''}</i>${t}</div>`).join('')}</div>${o.status==='channel'?`<p class="sm mute">Виконавці бачать лише знеособлене ТЗ, без ваших даних. Замовлення забирає перший, хто підтвердить дедлайн.</p><button class="btn" data-go="exec">Подивитися очима виконавця</button>`:`<button class="btn" data-go="coord">Подивитися очима координатора</button>`}</div><div class="row" style="margin-top:16px"><button class="btn ghost" data-new>Нове замовлення</button></div>`}
+function report(o){const code=o.code||'41234567';return `<div class="row sp"><div><div class="sm mute">Експрес-довідка #${o.id} · сформовано автоматично</div><h1>ТОВ «Вектор-Трейд Плюс»</h1></div><button class="btn ghost" data-new>Нове замовлення</button></div>
+<div class="panel" style="margin-top:18px"><div class="row sp"><h3>Середній ризик</h3><span class="big" style="font-size:32px">46<span class="mute" style="font-size:18px">/100</span></span></div><div class="meter"><i style="left:46%"></i></div><div class="row sp sm mute"><span>низький</span><span>високий</span></div>
+<ul class="list"><li><span class="dot d-warn"></span>Відповідач у 2 господарських справах (стягнення заборгованості, 2024–2025)</li><li><span class="dot d-bad"></span>Відкрите виконавче провадження на 84 200 ₴</li><li><span class="dot d-warn"></span>Зміна директора 4 місяці тому</li><li><span class="dot d-ok"></span>Податкового боргу немає</li><li><span class="dot d-ok"></span>Санкційні списки та PEP: збігів не знайдено</li></ul></div>
+<div class="g-auto"><div class="card"><h3>Реєстраційні дані</h3><dl class="kv" style="margin-top:12px"><dt>ЄДРПОУ</dt><dd>${esc(code)}</dd><dt>Статус</dt><dd>Зареєстровано</dd><dt>Дата реєстрації</dt><dd>14.03.2017</dd><dt>КВЕД</dt><dd>46.90 Неспеціалізована оптова торгівля</dd><dt>Директор</dt><dd>Коваленко О. В.</dd><dt>Бенефіціар</dt><dd>Савчук І. П., 100%</dd><dt>Статутний капітал</dt><dd>${fm(250000)}</dd></dl></div>
+<div class="card"><h3>Prozorro: виграні тендери</h3><p class="sm mute" style="margin:4px 0 12px">14 участей, 9 перемог</p><div class="bars">${[['2022',1.8],['2023',3.1],['2024',4.6],['2025',2.9]].map(([y,v])=>`<div><span>${y}</span><s style="width:${v/4.6*100}%"></s><em>${String(v).replace('.',',')} млн ₴</em></div>`).join('')}</div></div></div>
+<div class="panel" style="margin-top:16px"><h3>Потрібно глибше?</h3><p class="mute" style="margin:6px 0 14px">Координатор передасть задачу верифікованим спеціалістам або партнерам.</p><div class="row"><button class="btn acc" data-svc="osint">Поглиблений OSINT-аудит</button><button class="btn ghost" data-svc="site">Виїзна перевірка адреси</button></div></div>`}
+
+/* ---------- EXECUTOR ---------- */
+function exec(){const ch=orders.filter(o=>o.status==='channel'||o.status==='taken');const mine=orders.filter(o=>o.ex===ME&&(o.status==='work'||o.status==='review'));if(!mine.find(o=>o.id===active))active=mine[0]?.id;const a=orders.find(o=>o.id===active);const held=orders.filter(o=>o.ex===ME&&(o.status==='work'||o.status==='review')).reduce((s,o)=>s+o.fee*.7,0);
+ return `<div class="row sp"><div><div class="sm mute">Виконавець ${ME} · верифікований · Київ</div><h1>Закритий канал: виїзні перевірки</h1></div><div class="row"><div><div class="sm mute">У escrow</div><b>${fm(held)}</b></div><div><div class="sm mute">Виплачено за місяць</div><b>${fm(38600)}</b></div></div></div>
+<div class="g-ex"><section><h3>Нові завдання</h3><p class="sm mute" style="margin:4px 0 12px">Ви бачите лише знеособлене ТЗ. Інших виконавців і дані замовника не видно.</p><div class="ord">${ch.length?ch.map(o=>`<div class="card" style="${o.status==='taken'?'opacity:.55':''}"><div class="row sp"><b>#${o.id} · ${esc(svc(o.sv).t)}</b><span class="num"><b>${fm(Math.round(o.fee*.7))}</b></span></div><div class="sm mute" style="margin:4px 0 8px">${esc(o.place)}</div><div style="font-size:15px">${esc(o.brief)}</div><div class="row sp" style="margin-top:12px"><span class="sm">Дедлайн через <b data-due="${o.id}">${left(o)}</b></span>${o.status==='taken'?tag('taken'):`<button class="btn acc" data-claim="${o.id}">Взяти в роботу</button>`}</div></div>`).join(''):'<div class="card mute">Нових завдань немає</div>'}</div></section>
+<section>${a?task(a,mine):'<div class="panel"><h3>Активних завдань немає</h3><p class="mute">Візьміть завдання з каналу ліворуч.</p></div>'}</section></div>`}
+function task(a,mine){const sg=['Прийнято в роботу','Виїзд на об’єкт','Фотофіксація','Звіт завантажено'];return `<div class="panel">${mine.length>1?`<div class="seg" style="margin-bottom:14px">${mine.map(o=>`<button data-act="${o.id}" aria-pressed="${o.id===a.id}">#${o.id}</button>`).join('')}</div>`:''}<div class="row sp"><div><div class="sm mute">#${a.id} · ${esc(a.place)}</div><h2>${esc(svc(a.sv).t)}</h2></div>${tag(a.status)}</div>
+<div style="margin:16px 0"><div class="sm mute">До дедлайну SLA</div><div class="big" data-due="${a.id}">${left(a)}</div>${slaBar(a)}</div>
+<p style="margin:0 0 10px">${esc(a.brief)}</p>
+<div>${sg.map((t,i)=>`<div class="stage ${i<=a.stage?'done':i===a.stage+1?'cur':''}"><i>${i<=a.stage?'✓':''}</i>${t}</div>`).join('')}</div>
+${a.status==='work'?`<div class="row" style="margin:12px 0 18px">${a.stage<2?`<button class="btn" data-adv="${a.id}">Позначити: ${sg[a.stage+1].toLowerCase()}</button>`:`<label class="btn acc" style="display:inline-flex;align-items:center">Завантажити звіт<input type="file" data-up="${a.id}" style="display:none"></label>`}</div>`:`<p class="sm mute">Звіт на перевірці у координатора. Оплата ${fm(Math.round(a.fee*.7))} буде розморожена після прийняття.</p>`}
+<h3 style="margin-top:8px">Чат з координатором</h3><div class="chat" style="margin:10px 0">${(chats[a.id]||[]).map(m=>`<div class="msg ${m.f}">${esc(m.t)}</div>`).join('')}</div>
+<form class="row" data-chat="${a.id}" style="flex-wrap:nowrap"><input id="chat-in" placeholder="Повідомлення координатору" autocomplete="off"><button class="btn">Надіслати</button></form></div>`}
+
+/* ---------- COORDINATOR ---------- */
+function coord(){const act=orders.filter(o=>['work','review','channel','partner'].includes(o.status));const risk=act.filter(o=>o.status==='work'&&o.due-Date.now()<H).length;const esc_=orders.filter(o=>['work','review','partner'].includes(o.status)).reduce((s,o)=>s+o.fee,0);const ord=[...orders].filter(o=>o.status!=='taken').sort((a,b)=>({review:0,work:1,channel:2,partner:3,run:4,done:5}[a.status]-{review:0,work:1,channel:2,partner:3,run:4,done:5}[b.status])||a.due-b.due);
+ return `<h1>Пульт координатора</h1><div class="kpis"><div class="card kpi"><div class="sm mute">Активні замовлення</div><div class="big">${act.length}</div></div><div class="card kpi"><div class="sm mute">Ризик зриву SLA</div><div class="big" style="color:${risk?'var(--acc)':'inherit'}">${risk}</div></div><div class="card kpi"><div class="sm mute">На перевірці</div><div class="big">${orders.filter(o=>o.status==='review').length}</div></div><div class="card kpi"><div class="sm mute">Кошти в escrow</div><div class="big" style="font-size:30px">${fm(esc_)}</div></div></div>
+<div class="grid2"><div class="scroll"><table class="stack"><thead><tr><th>№</th><th>Послуга</th><th>Виконавець</th><th>SLA</th><th>Статус</th><th class="num">Сума</th><th></th></tr></thead><tbody>${ord.map(o=>`<tr><td data-l="№"><b>#${o.id}</b></td><td data-l="Послуга">${esc(svc(o.sv).t)}<div class="sm mute">${esc(o.place)}</div></td><td data-l="Виконавець">${esc(o.ex||'—')}</td><td data-l="SLA">${o.status==='done'?'<span class="mute">закрито</span>':`<span data-due="${o.id}" style="white-space:nowrap">${left(o)}</span>${slaBar(o)}`}</td><td data-l="Статус">${tag(o.status)}</td><td data-l="Сума" class="num">${fm(o.fee)}<div class="sm mute">${o.status==='done'?'виплачено':o.status==='channel'?'оплачено':'escrow'}</div></td><td data-l="">${o.status==='review'?`<div class="row" style="flex-wrap:nowrap"><button class="btn acc" data-ok="${o.id}">Прийняти</button><button class="btn ghost" data-back="${o.id}">Повернути</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>
+<aside class="panel"><h3>Події</h3><ul class="list">${log.slice(0,8).map(l=>`<li><span class="dot ${l.k==='af'||l.k==='sla'?'d-bad':l.k==='ok'?'d-ok':''}"></span><span><span class="sm mute">${new Date(l.at).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})}</span><br>${esc(l.t)}</span></li>`).join('')}</ul></aside></div>`}
+
+/* ---------- EVENTS ---------- */
+function startSvc(id){sel=svc(id);brief={area:240,veh:1,posts:2,days:30,code:id==='exp'?'41234567':''};view=null;step=1;render();window.scrollTo({top:0})}
+function pay(){const o={id:nextId++,sv:sel.id,place:sel.kind==='auto'?'Автоматично':(brief.addr||'Київ'),brief:brief.note||brief.addr||brief.code||brief.obj||sel.d,fee:price(),total:(sel.hrs||1)*H*(brief.urgent?.7:1),stage:0,mine:true,code:brief.code};o.due=Date.now()+o.total;cur=o.id;
+ if(sel.kind==='auto'){o.status='run';o.ex='Система';orders.push(o);step=3;render();[0,1,2,3,4,5].forEach(i=>setTimeout(()=>{const e=document.getElementById('src'+i);if(e){e.style.opacity=1;e.querySelector('.dot').classList.add('d-ok')}},400+i*450));setTimeout(()=>{o.status='done';o.stage=3;addLog('ok',`#${o.id}: експрес-довідка сформована автоматично`);if(role==='client'&&step===3){view=o.id;render()}},3300)}
+ else if(sel.kind==='field'){o.status='channel';o.ex='';orders.push(o);addLog('',`#${o.id}: оплачено, передано в закритий канал виконавців`);step=3;render()}
+ else{o.status='partner';o.ex='Партнер';orders.push(o);addLog('',`#${o.id}: передано ліцензованому партнеру`);step=3;render()}}
+const BAD=/(\+?\d[\d\s\-()]{7,}\d)|(@[a-z0-9_]{3,})|(t\.me|telegram|телеграм|viber|вайбер|whats\s?app|ватсап|signal|сигнал|instagram|інстаграм)|([\w.-]+@[\w-]+\.\w+)/i;
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-open]');if(!t)return;const d=t.dataset;
+ if(d.role)return setRole(d.role);
+ if(d.svc)return startSvc(d.svc);
+ if(d.step){if(+d.step===2&&sel.id==='hr'&&!brief.consent){const f=document.getElementById('f-consent');f&&f.closest('label').style.setProperty('color','var(--acc)');return}step=+d.step;render();return window.scrollTo({top:0})}
+ if(d.urg!==undefined){brief.urgent=d.urg==='1';render();return}
+ if(d.obj){brief.obj=d.obj;render();return}
+ if('pay' in d){t.disabled=true;t.textContent='Обробка платежу…';return setTimeout(pay,900)}
+ if('new' in d){view=null;step=0;sel=null;render();return}
+ if(d.open){const o=orders.find(x=>x.id==d.open);if(o.status==='done'&&(o.sv==='exp'||o.sv==='hr')){view=o.id;step=0}else{view=null;cur=o.id;sel=svc(o.sv);step=3}render();return}
+ if(d.go)return setRole(d.go);
+ if(d.claim){const o=orders.find(x=>x.id==d.claim);o.status='work';o.ex=ME;o.stage=0;active=o.id;chats[o.id]=[{f:'sys',t:'Завдання закріплено за вами (First-Claim). Таймер SLA запущено.'}];addLog('',`#${o.id}: взято в роботу виконавцем ${ME}`);render();return}
+ if(d.act){active=+d.act;render();return}
+ if(d.adv){const o=orders.find(x=>x.id==d.adv);o.stage++;addLog('',`#${o.id}: етап оновлено виконавцем`);render();return}
+ if(d.ok){const o=orders.find(x=>x.id==d.ok);o.status='done';addLog('ok',`#${o.id}: звіт прийнято, ${fm(Math.round(o.fee*.7))} розморожено виконавцю`);render();return}
+ if(d.back){const o=orders.find(x=>x.id==d.back);o.status='work';o.stage=2;(chats[o.id]=chats[o.id]||[]).push({f:'c',t:'Повернуто на доопрацювання: додайте фото з іншого ракурсу.'});addLog('sla',`#${o.id}: повернуто на доопрацювання`);render();return}
+});
+document.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;brief[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;const p=document.getElementById('price');if(p)p.textContent=fm(price());const v=document.getElementById('v-area');if(v&&f==='area')v.textContent=brief.area+' м²'});
+document.addEventListener('change',e=>{const id=e.target.dataset.up;if(!id)return;const o=orders.find(x=>x.id==id);o.stage=3;o.status='review';(chats[o.id]=chats[o.id]||[]).push({f:'sys',t:'Звіт завантажено: '+(e.target.files[0]?.name||'файл')+'. Очікує перевірки координатором.'});addLog('',`#${o.id}: звіт завантажено, очікує перевірки`);render()});
+document.addEventListener('submit',e=>{const id=e.target.dataset.chat;if(!id)return;e.preventDefault();const i=document.getElementById('chat-in');const v=i.value.trim();if(!v)return;const c=chats[id]=chats[id]||[];if(BAD.test(v)){c.push({f:'sys',t:'Повідомлення заблоковано: передача контактів і месенджерів заборонена правилами платформи'});addLog('af',`Антифрод: у чаті #${id} заблоковано повідомлення з контактами`)}else{c.push({f:'me',t:v});setTimeout(()=>{c.push({f:'c',t:'Дякую, прийнято.'});if(role==='exec'&&active==id)render()},1200)}render();document.getElementById('chat-in')?.focus()});
+setInterval(()=>{document.querySelectorAll('[data-due]').forEach(el=>{const o=orders.find(x=>x.id==el.dataset.due);if(o)el.textContent=left(o)});document.querySelectorAll('[data-bar]').forEach(el=>{const o=orders.find(x=>x.id==el.dataset.bar);if(!o)return;el.className='sla '+slaCls(o);el.firstChild.style.width=Math.max(2,Math.min(100,(o.due-Date.now())/o.total*100))+'%'})},1000);
+setRole('client');
+}
+</script>
+</body>
+</html>

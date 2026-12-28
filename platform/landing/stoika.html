@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atelier Bar Academy</title>
+    
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="atelier/tw.css">
+<meta name="claude:search" content="Сайт барной школы: тёмный фон, шампань, классический шрифт и 3D-бокал, который наливается на первом экране, а рядом с программой собирает коктейль по модулям. Запись на поток с Apple Pay или Cash, личный кабинет, менторы. Bartending school website mockup.">
+    <!-- Custom Refined CSS -->
+    <style>
+        body {
+            background-color: #0E0E0E;
+            color: #F4F1EA;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0E0E0E;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2A2A2A;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C9A96E;
+        }
+
+        /* Accordion Smooth Transition */
+        .accordion-content {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.45s ease, visibility 0.45s;
+        }
+        .accordion-item.active .accordion-content {
+            opacity: 1;
+            visibility: visible;
+        }
+        .accordion-item.active .accordion-icon {
+            transform: rotate(45deg);
+        }
+
+        /* Subtle Hairline Borders */
+        .hairline-border {
+            border-color: rgba(201, 169, 110, 0.22);
+        }
+        .hairline-neutral {
+            border-color: rgba(244, 241, 234, 0.1);
+        }
+
+        /* Modal Backdrop Fade */
+        .modal-overlay {
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(8px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-panel {
+            transform: translateY(20px) scale(0.98);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.open .modal-panel {
+            transform: translateY(0) scale(1);
+        }
+
+        /* Editorial image hover zoom */
+        .img-zoom-wrap img {
+            transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .img-zoom-wrap:hover img {
+            transform: scale(1.04);
+        }
+
+        #glass{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s;cursor:pointer}
+        #glass2{width:100%;height:100%;display:block}
+        .no3d #glass,.no3d #glass2{display:none}
+        .no3d .stage{background:#0E0E0E url(atelier/img/bar.webp) center/cover}
+        .veil{background:linear-gradient(90deg,#0E0E0E 8%,#0E0E0Ebf 38%,#0E0E0E00 62%),linear-gradient(0deg,#0E0E0E 2%,#0E0E0E00 34%)}
+        @media(max-width:1023px){.veil{background:linear-gradient(0deg,#0E0E0E,#0E0E0E00 30%)}}
+        #mix span{display:block;height:2px;background:#ffffff26;flex:1;transition:background .5s}#mix span.on{background:#C9A96E}
+        /* Модулі стоять на своїх місцях, рухається лише transform: сторінка не перебудовується під час гортання */
+        #program-accordion{overflow-anchor:none;transition:margin-bottom .6s cubic-bezier(.3,.7,.2,1)}
+        #program-accordion .accordion-item{background:#0E0E0E;border-bottom-width:0;will-change:transform;transition:transform .6s cubic-bezier(.3,.7,.2,1)}
+        #program-accordion .accordion-item+.accordion-item{border-top-width:1px}
+        #program-accordion button:focus-visible{outline-offset:-2px}
+        .modal-overlay{visibility:hidden;transition:opacity .3s,visibility .3s}.modal-overlay.open{visibility:visible}
+        .modal-panel{max-height:calc(100dvh - 32px);overflow-y:auto!important}
+        .modal-panel{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#C9A96E59 transparent}
+        body:has(.modal-overlay.open){overflow:hidden}
+        .tabs{scrollbar-width:none;overscroll-behavior-x:contain}.tabs::-webkit-scrollbar{display:none}
+        @media(max-width:799px){.tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px}}
+        html{scroll-padding-top:80px;scrollbar-gutter:stable}
+        :focus-visible{outline:2px solid #C9A96E;outline-offset:3px}
+        .err{color:#F0A08C;font-size:13px;margin-top:4px}.err:empty{display:none}
+        #cohort-list li{padding:12px 16px;cursor:pointer;font-size:14px}#cohort-list li.hot{background:#C9A96E26}#cohort-list li[aria-selected=true]{color:#C9A96E}
+        @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+    </style>
+</head>
+<body class="bg-obsidian text-offwhite selection:bg-champagne selection:text-obsidian overflow-x-hidden">
+
+    <!-- ==================== HEADER / NAVIGATION ==================== -->
+    <header class="fixed top-0 left-0 right-0 z-40 bg-obsidian/90 backdrop-blur-md border-b hairline-neutral">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="#" class="flex flex-col group whitespace-nowrap">
+                <span class="font-serif text-base sm:text-xl tracking-[0.14em] sm:tracking-[0.22em] text-offwhite uppercase font-medium">Atelier Bar</span>
+                <span class="hidden sm:block text-[11px] tracking-[0.3em] text-champagne uppercase -mt-0.5">Academy • Dubai, UAE</span>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden xl:flex items-center space-x-8 text-xs tracking-[0.14em] uppercase text-mutedGray">
+                <a href="#advantages" class="hover:text-champagne transition-colors">О курсе</a>
+                <a href="#program" class="hover:text-champagne transition-colors">Программа</a>
+                <a href="#mentors" class="hover:text-champagne transition-colors">Менторы</a>
+                <a href="#location" class="hover:text-champagne transition-colors">Локация</a>
+                <a href="#payment" class="hover:text-champagne transition-colors">Оплата</a>
+            </nav>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center space-x-3 sm:space-x-4">
+                <button onclick="openDashboardModal()" aria-label="Личный кабинет" class="min-h-[44px] text-xs tracking-[0.1em] uppercase text-offwhite/90 hover:text-champagne transition-colors px-3 py-2 border hairline-neutral rounded-sm hidden sm:flex items-center gap-2">
+                    <svg class="w-3.5 h-3.5 text-champagne" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Личный кабинет</span>
+                </button>
+                <button onclick="openBookingModal()" class="bg-champagne hover:bg-champagneHover text-obsidian text-xs font-medium tracking-[0.12em] uppercase px-4 sm:px-5 min-h-[44px] rounded-sm transition-all">Записаться<span class="hidden sm:inline"> на поток</span></button>
+                <button id="burger" class="xl:hidden w-11 h-11 grid place-items-center" aria-label="Меню" aria-expanded="false" aria-controls="mnav"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button>
+            </div>
+        </div>
+        <nav id="mnav" hidden class="xl:hidden bg-obsidian border-t hairline-neutral px-6 py-4 font-serif text-2xl"><a class="block py-3" href="#advantages">О курсе</a><a class="block py-3" href="#location">Локация</a><a class="block py-3" href="#program">Программа</a><a class="block py-3" href="#mentors">Менторы</a><a class="block py-3" href="#payment">Оплата</a><button type="button" class="block py-3 text-champagne" onclick="menu(false);openDashboardModal()">Личный кабинет</button></nav>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="relative min-h-screen flex flex-col lg:flex-row lg:items-center pt-20 overflow-hidden">
+        <div class="stage relative lg:absolute lg:inset-0 w-full h-[46svh] min-h-[320px] lg:h-auto shrink-0">
+            <canvas id="glass" role="img" aria-label="Коктейль в хрустальном бокале с крупным льдом и цедрой"></canvas>
+            <div class="veil absolute inset-0 pointer-events-none"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-4 pb-16 lg:py-24 pointer-events-none [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
+            <div class="max-w-2xl lg:max-w-[34rem] xl:max-w-2xl">
+                <!-- Subtle Editorial Badge -->
+                <div class="inline-flex items-center gap-3 px-3.5 py-1.5 border hairline-border bg-obsidian/60 backdrop-blur-sm mb-8">
+                    <span class="w-1.5 h-1.5 rounded-full bg-champagne"></span>
+                    <span class="text-xs tracking-[0.2em] uppercase text-champagne">Дубай, ОАЭ • Курс Барная Школа</span>
+                </div>
+
+                <!-- Headline -->
+                <h1 class="font-serif text-[2.6rem] sm:text-6xl xl:text-7xl font-normal leading-[1.08] tracking-tight text-offwhite mb-6">
+                    Искусство <span class="italic text-champagne font-normal">современного</span> бара
+                </h1>
+
+                <!-- Subheadline -->
+                <p class="text-base sm:text-lg text-mutedGray font-light leading-relaxed max-w-2xl mb-10">
+                    4-недельный интенсив в ОАЭ. От истории коктейлей и базовых техник до ротовапа, ферментации и построения личного бренда бартендера.
+                </p>
+
+                <!-- CTAs -->
+                <div class="flex flex-col sm:flex-row gap-4 mb-12 lg:mb-20">
+                    <button onclick="openBookingModal()" class="bg-champagne hover:bg-champagneHover text-obsidian px-8 py-4 text-xs font-semibold tracking-[0.18em] uppercase transition-all text-center">
+                        Забронировать место
+                    </button>
+                    <a href="#program" class="border hairline-neutral hover:border-champagne text-offwhite hover:text-champagne px-8 py-4 text-xs font-medium tracking-[0.18em] uppercase transition-all text-center">
+                        Смотреть программу
+                    </a>
+                </div>
+            </div>
+
+            <!-- Key Metrics Bar -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 border-t border-b hairline-neutral divide-y lg:divide-y-0 lg:divide-x divide-white/10 bg-obsidian/40 backdrop-blur-sm">
+                <div class="py-5 px-4 sm:px-6">
+                    <div class="font-serif text-xl sm:text-2xl text-champagne mb-1">4 недели</div>
+                    <div class="text-xs text-mutedGray tracking-wide">Интенсивное погружение</div>
+                </div>
+                <div class="py-5 px-4 sm:px-6">
+                    <div class="font-serif text-xl sm:text-2xl text-offwhite mb-1">3 дня / нед</div>
+                    <div class="text-xs text-mutedGray tracking-wide">По 4 часа (+1 ч перерыв)</div>
+                </div>
+                <div class="py-5 px-4 sm:px-6">
+                    <div class="font-serif text-xl sm:text-2xl text-offwhite mb-1">Живая практика</div>
+                    <div class="text-xs text-mutedGray tracking-wide">В действующем баре Дубая</div>
+                </div>
+                <div class="py-5 px-4 sm:px-6">
+                    <div class="font-serif text-xl sm:text-2xl text-offwhite mb-1">Сертификат</div>
+                    <div class="text-xs text-mutedGray tracking-wide">Финальный экзамен и диплом</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== WHAT THE COURSE GIVES ==================== -->
+    <section id="advantages" class="py-20 sm:py-28 bg-obsidian border-b hairline-neutral">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+                <div>
+                    <span class="text-xs tracking-[0.25em] uppercase text-champagne block mb-3">Преимущества программы</span>
+                    <h2 class="font-serif text-3xl sm:text-5xl text-offwhite font-normal">Что дает курс</h2>
+                </div>
+                <p class="text-[15px] text-mutedGray max-w-md leading-relaxed">
+                    Единственная программа «Барная школа» в нашем формате: системный фундамент, современная лабораторная база и выход на смену.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+                <!-- Card 1 -->
+                <div class="bg-slateDark p-8 border hairline-neutral hover:border-champagne/50 transition-colors flex flex-col justify-between group">
+                    <div>
+                        <span class="font-serif text-3xl text-champagne/40 group-hover:text-champagne transition-colors block mb-6">01</span>
+                        <h3 class="font-serif text-xl text-offwhite mb-3">Системная база и классификация</h3>
+                        <p class="text-[15px] text-mutedGray leading-relaxed">
+                            История коктейлей, терминология, инвентарь, виды льда, подбор бокалов и глубокая классификация крепкого алкоголя.
+                        </p>
+                    </div>
+                </div>
+                <!-- Card 2 -->
+                <div class="bg-slateDark p-8 border hairline-neutral hover:border-champagne/50 transition-colors flex flex-col justify-between group">
+                    <div>
+                        <span class="font-serif text-3xl text-champagne/40 group-hover:text-champagne transition-colors block mb-6">02</span>
+                        <h3 class="font-serif text-xl text-offwhite mb-3">Современные техники и лаборатория</h3>
+                        <p class="text-[15px] text-mutedGray leading-relaxed">
+                            Работа с сувид, сифонами, ротовапом, центрифугой, осветлением милк-панч, кислотами, газацией и ферментацией.
+                        </p>
+                    </div>
+                </div>
+                <!-- Card 3 -->
+                <div class="bg-slateDark p-8 border hairline-neutral hover:border-champagne/50 transition-colors flex flex-col justify-between group">
+                    <div>
+                        <span class="font-serif text-3xl text-champagne/40 group-hover:text-champagne transition-colors block mb-6">03</span>
+                        <h3 class="font-serif text-xl text-offwhite mb-3">Живая практика в баре</h3>
+                        <p class="text-[15px] text-mutedGray leading-relaxed">
+                            Дважды в неделю по будням и выходным: заготовочный цех, реальная отдача коктейлей, работа в команде и общение с гостями.
+                        </p>
+                    </div>
+                </div>
+                <!-- Card 4 -->
+                <div class="bg-slateDark p-8 border hairline-neutral hover:border-champagne/50 transition-colors flex flex-col justify-between group">
+                    <div>
+                        <span class="font-serif text-3xl text-champagne/40 group-hover:text-champagne transition-colors block mb-6">04</span>
+                        <h3 class="font-serif text-xl text-offwhite mb-3">Меню и личный бренд</h3>
+                        <p class="text-[15px] text-mutedGray leading-relaxed">
+                            Создание концепции барного меню, развитие личного бренда и соцсетей, финальный экзамен и официальный сертификат.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TIMING & LOCATION ==================== -->
+    <section id="location" class="py-20 sm:py-28 bg-slateDark border-b hairline-neutral">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- Left Image -->
+                <div class="lg:col-span-6 img-zoom-wrap overflow-hidden border hairline-neutral">
+                    <img src="atelier/img/bar.webp" 
+                         alt="Luxury bar interior Dubai"
+                         class="w-full h-[380px] sm:h-[480px] object-cover">
+                </div>
+
+                <!-- Right Details -->
+                <div class="lg:col-span-6 lg:pl-8">
+                    <span class="text-xs tracking-[0.25em] uppercase text-champagne block mb-3">Локация и расписание</span>
+                    <h2 class="font-serif text-3xl sm:text-5xl text-offwhite font-normal mb-8">Где и когда проходит обучение</h2>
+
+                    <div class="space-y-6">
+                        <div class="pb-6 border-b hairline-neutral">
+                            <div class="text-xs tracking-[0.15em] uppercase text-champagne mb-2">Локация</div>
+                            <h3 class="font-serif text-xl text-offwhite mb-1">Дубай, ОАЭ</h3>
+                            <p class="text-[15px] text-mutedGray">
+                                Премиальный тренинг-бар, заготовочная лаборатория и зал действующего коктейльного бара.
+                            </p>
+                        </div>
+
+                        <div class="pb-6 border-b hairline-neutral">
+                            <div class="text-xs tracking-[0.15em] uppercase text-champagne mb-2">График теории и мастер-классов</div>
+                            <h3 class="font-serif text-xl text-offwhite mb-1">3 дня в неделю по 4 часа</h3>
+                            <p class="text-[15px] text-mutedGray">
+                                Продолжительность всего курса — 4 недели. Каждый учебный день включает 1 час комфортного перерыва.
+                            </p>
+                        </div>
+
+                        <div>
+                            <div class="text-xs tracking-[0.15em] uppercase text-champagne mb-2">Практические смены</div>
+                            <h3 class="font-serif text-xl text-offwhite mb-1">2 раза в неделю в действующем баре</h3>
+                            <p class="text-[15px] text-mutedGray">
+                                Смены распределяются по будням и выходным. Отработка заготовочного цеха, отдача напитков и коммуникация с гостями.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== COURSE PROGRAM (ACCORDION) ==================== -->
+    <section id="program" class="py-20 sm:py-28 bg-obsidian border-b hairline-neutral">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-12 lg:mb-16 max-w-3xl">
+                <span class="text-xs tracking-[0.25em] uppercase text-champagne block mb-3">Структурированный силлабус</span>
+                <h2 class="font-serif text-3xl sm:text-5xl text-offwhite font-normal mb-4">Программа курса: Барная школа</h2>
+                <p class="text-[15px] text-mutedGray max-w-2xl">
+                    6 последовательных модулей, охватывающих все 20 ключевых тем индустрии — от первых шагов до экзамена и запуска личного бренда. Листайте: каждый модуль добавляет в бокал свой ингредиент.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+            <div class="lg:col-span-5 sticky top-20 lg:top-28 z-10 bg-obsidian pb-3 lg:pb-0">
+                <div class="stage border hairline-neutral overflow-hidden h-[30svh] min-h-[200px] lg:h-[min(68vh,600px)]"><canvas id="glass2" aria-hidden="true"></canvas></div>
+                <div id="mix" class="flex gap-1.5 mt-3" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <p id="mix-text" class="font-serif text-lg sm:text-xl text-offwhite mt-3" aria-live="polite"></p>
+            </div>
+            <div class="lg:col-span-7 border-t hairline-neutral" id="program-accordion">
+                
+                <!-- Module 1 -->
+                <div class="accordion-item active border-b hairline-neutral">
+                    <button type="button" aria-expanded="false" onclick="toggleAccordion(this)" class="w-full py-6 flex items-center justify-between text-left group">
+                        <div class="flex items-baseline gap-4 sm:gap-8">
+                            <span class="font-serif text-sm text-champagne tracking-widest">01</span>
+                            <h3 class="font-serif text-xl sm:text-2xl text-offwhite group-hover:text-champagne transition-colors">
+                                Введение, история и типы баров
+                            </h3>
+                        </div>
+                        <span class="accordion-icon text-champagne text-2xl font-light transition-transform duration-300">+</span>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="pb-8 pl-8 sm:pl-14 pr-4 space-y-4 text-[15px] text-mutedGray leading-relaxed">
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Ознакомление:</strong> Знакомство с командой и менторами. Где мы находимся, где и что мы будем изучать. Кто мы такие и что дает курс.</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Timing:</strong> 3 дня в неделю по 4 часа, 4 недели курс. 1 час перерыва в день.</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Первые шаги:</strong> История создания коктейлей, откуда появился крепкий алкоголь, первые бары и сухой закон. Что означает слово «коктейль» и профессиональная терминология в баре.</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Типы баров:</strong> Cocktail Bar / Speakeasy Bar, Listening Bar / Hi-Fi, Hotel Bar / Bar при Fine Dining.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Module 2 -->
+                <div class="accordion-item border-b hairline-neutral">
+                    <button type="button" aria-expanded="false" onclick="toggleAccordion(this)" class="w-full py-6 flex items-center justify-between text-left group">
+                        <div class="flex items-baseline gap-4 sm:gap-8">
+                            <span class="font-serif text-sm text-champagne tracking-widest">02</span>
+                            <h3 class="font-serif text-xl sm:text-2xl text-offwhite group-hover:text-champagne transition-colors">
+                                Фундамент бара
+                            </h3>
+                        </div>
+                        <span class="accordion-icon text-champagne text-2xl font-light transition-transform duration-300">+</span>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="pb-8 pl-8 sm:pl-14 pr-4 space-y-4 text-[15px] text-mutedGray leading-relaxed">
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Барный инвентарь и техники:</strong> Виды инвентаря, его применение и техники создания коктейлей — Build, Shake, Stir, Throwing.</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Виды бокалов:</strong> Формы, названия бокалов и правила подачи различных категорий напитков.</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Лед и охлаждение:</strong> Какой лед бывает. Почему охлаждение бокалов критически важно и как не перестараться со стиром (баланс дилюции).</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Крепкий алкоголь и классификация:</strong> Водка, джин, виски, текила/мескаль, ром/рам/рон/кашаса, писко, ликеры, вермуты и другие категории.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Module 3 -->
+                <div class="accordion-item border-b hairline-neutral">
+                    <button type="button" aria-expanded="false" onclick="toggleAccordion(this)" class="w-full py-6 flex items-center justify-between text-left group">
+                        <div class="flex items-baseline gap-4 sm:gap-8">
+                            <span class="font-serif text-sm text-champagne tracking-widest">03</span>
+                            <h3 class="font-serif text-xl sm:text-2xl text-offwhite group-hover:text-champagne transition-colors">
+                                Премиксы, кислоты и гастрономия
+                            </h3>
+                        </div>
+                        <span class="accordion-icon text-champagne text-2xl font-light transition-transform duration-300">+</span>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="pb-8 pl-8 sm:pl-14 pr-4 space-y-4 text-[15px] text-mutedGray leading-relaxed">
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Домашние заготовки:</strong> Сиропы, кордиалы, шрабы, олео сахарум, инфьюзы (сувид + холодное настаивание в сифоне) и технология Fat Wash.</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Кислоты и баланс:</strong> Винные, молочные, яблочные и другие кислоты. Правила использования и стабилизация вкуса.</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Ферментация:</strong> Тепаче, коджи/амадзаке, лактоферментация, комбуча. <span class="text-champagne italic">— Приглашенный спикер: Денис.</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Module 4 -->
+                <div class="accordion-item border-b hairline-neutral">
+                    <button type="button" aria-expanded="false" onclick="toggleAccordion(this)" class="w-full py-6 flex items-center justify-between text-left group">
+                        <div class="flex items-baseline gap-4 sm:gap-8">
+                            <span class="font-serif text-sm text-champagne tracking-widest">04</span>
+                            <h3 class="font-serif text-xl sm:text-2xl text-offwhite group-hover:text-champagne transition-colors">
+                                Лаборатория и современные технологии
+                            </h3>
+                        </div>
+                        <span class="accordion-icon text-champagne text-2xl font-light transition-transform duration-300">+</span>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="pb-8 pl-8 sm:pl-14 pr-4 space-y-4 text-[15px] text-mutedGray leading-relaxed">
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Ротовап:</strong> Что это такое, зачем он нужен и как с ним работать. Создание натуральных ароматизаторов и спреев.</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Осветление напитков:</strong> Центрифуга, милк-панч (Milk Punch), пектиназа. Зачем это нужно в современном баре.</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Газация напитков:</strong> Работа с сифоном и баллоном CO2.</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Текстуры и пены:</strong> Создание стойких пен в кримере и сифоне.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Module 5 -->
+                <div class="accordion-item border-b hairline-neutral">
+                    <button type="button" aria-expanded="false" onclick="toggleAccordion(this)" class="w-full py-6 flex items-center justify-between text-left group">
+                        <div class="flex items-baseline gap-4 sm:gap-8">
+                            <span class="font-serif text-sm text-champagne tracking-widest">05</span>
+                            <h3 class="font-serif text-xl sm:text-2xl text-offwhite group-hover:text-champagne transition-colors">
+                                Эстетика, меню и личный бренд
+                            </h3>
+                        </div>
+                        <span class="accordion-icon text-champagne text-2xl font-light transition-transform duration-300">+</span>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="pb-8 pl-8 sm:pl-14 pr-4 space-y-4 text-[15px] text-mutedGray leading-relaxed">
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Гарнишиология:</strong> Цедры, оливки, мараскиновые вишни, чипсы, домашние пудры, украшения из сахарной бумаги и мастики. <span class="text-champagne italic">— Приглашенный спикер: Вика.</span></p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Концепт создания меню:</strong> От чего двигаться, откуда брать идеи и как выстроить логику коктейльной карты.</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Личный бренд:</strong> Как его создать и продвигать свои соцсети. Типы бартендеров, вариативность и векторы развития. <span class="text-champagne italic">— Приглашенный спикер: Андрей.</span></p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Книги и литература:</strong> Профессиональная подборка для самостоятельного роста.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Module 6 -->
+                <div class="accordion-item border-b hairline-neutral">
+                    <button type="button" aria-expanded="false" onclick="toggleAccordion(this)" class="w-full py-6 flex items-center justify-between text-left group">
+                        <div class="flex items-baseline gap-4 sm:gap-8">
+                            <span class="font-serif text-sm text-champagne tracking-widest">06</span>
+                            <h3 class="font-serif text-xl sm:text-2xl text-offwhite group-hover:text-champagne transition-colors">
+                                Практика в баре и экзамен
+                            </h3>
+                        </div>
+                        <span class="accordion-icon text-champagne text-2xl font-light transition-transform duration-300">+</span>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="pb-8 pl-8 sm:pl-14 pr-4 space-y-4 text-[15px] text-mutedGray leading-relaxed">
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Реальные смены:</strong> Практика по будням и выходным по два раза в неделю.</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Отработка навыков:</strong> Заготовочный цех, применение знаний на практике, приготовление коктейлей, работа с коллективом и гостями.</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-champagne mt-2 shrink-0"></span>
+                                <p><strong class="text-offwhite font-medium">Финальный экзамен:</strong> Теоретическая и практическая аттестация с выдачей сертификата ATELIER BAR ACADEMY.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MENTORS & GUEST SPEAKERS ==================== -->
+    <section id="mentors" class="py-20 sm:py-28 bg-slateDark border-b hairline-neutral">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+                <div>
+                    <span class="text-xs tracking-[0.25em] uppercase text-champagne block mb-3">Команда преподавателей</span>
+                    <h2 class="font-serif text-3xl sm:text-5xl text-offwhite font-normal">Менторы и приглашенные эксперты</h2>
+                </div>
+                <p class="text-[15px] text-mutedGray max-w-md">
+                    Практикующие специалисты индустрии гостеприимства и миксологии.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Mentor 1 -->
+                <div class="group img-zoom-wrap">
+                    <div class="overflow-hidden border hairline-neutral mb-5 bg-obsidian">
+                        <img src="atelier/img/m1.webp" 
+                             alt="Основной ментор"
+                             class="w-full h-80 object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-500">
+                    </div>
+                    <span class="text-xs tracking-[0.2em] uppercase text-champagne block mb-1">Ведущий преподаватель</span>
+                    <h3 class="font-serif text-xl text-offwhite mb-2">Основной ментор</h3>
+                    <p class="text-[15px] text-mutedGray leading-relaxed">
+                        База, классификация алкоголя, лабораторные техники, ротовап и ведение практики в баре.
+                    </p>
+                </div>
+
+                <!-- Mentor 2: Denis -->
+                <div class="group img-zoom-wrap">
+                    <div class="overflow-hidden border hairline-neutral mb-5 bg-obsidian">
+                        <img src="atelier/img/m2.webp" 
+                             alt="Денис — Эксперт по ферментации"
+                             class="w-full h-80 object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-500">
+                    </div>
+                    <span class="text-xs tracking-[0.2em] uppercase text-champagne block mb-1">Приглашенный спикер</span>
+                    <h3 class="font-serif text-xl text-offwhite mb-2">Денис</h3>
+                    <p class="text-[15px] text-mutedGray leading-relaxed">
+                        Эксперт по ферментации: тепаче, коджи/амадзаке, лактоферментация и комбуча.
+                    </p>
+                </div>
+
+                <!-- Mentor 3: Vika -->
+                <div class="group img-zoom-wrap">
+                    <div class="overflow-hidden border hairline-neutral mb-5 bg-obsidian">
+                        <img src="atelier/img/m3.webp" 
+                             alt="Вика — Эксперт по гарнишиологии"
+                             class="w-full h-80 object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-500">
+                    </div>
+                    <span class="text-xs tracking-[0.2em] uppercase text-champagne block mb-1">Приглашенный спикер</span>
+                    <h3 class="font-serif text-xl text-offwhite mb-2">Вика</h3>
+                    <p class="text-[15px] text-mutedGray leading-relaxed">
+                        Эксперт по гарнишиологии: эстетика подачи, чипсы, пудры, сахарная бумага и мастика.
+                    </p>
+                </div>
+
+                <!-- Mentor 4: Andrey -->
+                <div class="group img-zoom-wrap">
+                    <div class="overflow-hidden border hairline-neutral mb-5 bg-obsidian">
+                        <img src="atelier/img/m4.webp" 
+                             alt="Андрей — Эксперт по личному бренду"
+                             class="w-full h-80 object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-500">
+                    </div>
+                    <span class="text-xs tracking-[0.2em] uppercase text-champagne block mb-1">Приглашенный спикер</span>
+                    <h3 class="font-serif text-xl text-offwhite mb-2">Андрей</h3>
+                    <p class="text-[15px] text-mutedGray leading-relaxed">
+                        Эксперт по личному бренду: продвижение соцсетей, типы бартендеров и карьерный рост.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== REGISTRATION & PAYMENT CTA SECTION ==================== -->
+    <section id="payment" class="py-20 sm:py-28 bg-obsidian">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-slateDark border hairline-border p-8 sm:p-14 text-center relative overflow-hidden">
+                <span class="text-xs tracking-[0.25em] uppercase text-champagne block mb-3">Набор открыт • Дубай, ОАЭ</span>
+                <h2 class="font-serif text-3xl sm:text-5xl text-offwhite font-normal mb-4">Запись на ближайший поток</h2>
+                <p class="text-[15px] text-mutedGray max-w-xl mx-auto mb-8">
+                    Доступна мгновенная регистрация и оплата через <strong class="text-offwhite font-medium">Apple Pay</strong> или бронирование места с оплатой <strong class="text-offwhite font-medium">Cash (наличными)</strong> на месте в ОАЭ.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-6 mb-10">
+                    <div class="text-center">
+                        <div class="text-xs uppercase tracking-widest text-mutedGray mb-1">Стоимость курса</div>
+                        <div class="font-serif text-4xl text-champagne">4 500 AED</div>
+                    </div>
+                    <div class="hidden sm:block w-px h-12 bg-white/10"></div>
+                    <div class="text-center">
+                        <div class="text-xs uppercase tracking-widest text-mutedGray mb-1">Формат оплаты</div>
+                        <div class="text-sm text-offwhite">Apple Pay / Cash (ОАЭ)</div>
+                    </div>
+                </div>
+
+                <button onclick="openBookingModal()" class="bg-champagne hover:bg-champagneHover text-obsidian px-10 py-4 text-xs font-semibold tracking-[0.18em] uppercase transition-all">
+                    Перейти к регистрации и оплате
+                </button>
+                <p class="text-[15px] text-mutedGray mt-6">Онлайн-версия курса скоро появится</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-obsidian border-t hairline-neutral py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div>
+                <div class="font-serif text-lg tracking-[0.2em] text-offwhite uppercase">Atelier Bar Academy</div>
+                <div class="text-xs text-mutedGray mt-1">Дубай, ОАЭ • Курс «Барная школа»</div>
+            </div>
+            <div class="flex items-center space-x-6 text-xs text-mutedGray uppercase tracking-widest">
+                <a href="#program" class="hover:text-champagne transition-colors">Программа</a>
+                <a href="#mentors" class="hover:text-champagne transition-colors">Менторы</a>
+                <button onclick="openDashboardModal()" class="hover:text-champagne transition-colors">Личный кабинет</button>
+            </div>
+            <div class="text-xs text-mutedGray">
+                © 2026 Atelier Bar Academy. Все права защищены.
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== BOOKING & PAYMENT MODAL ==================== -->
+    <div id="booking-modal" role="dialog" aria-modal="true" aria-label="Запись и оплата курса" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="modal-panel bg-slateDark border hairline-border w-full max-w-lg rounded-sm overflow-hidden shadow-2xl">
+            <!-- Modal Header -->
+            <div class="px-6 py-5 border-b hairline-neutral flex items-center justify-between">
+                <div>
+                    <span class="text-xs tracking-[0.2em] uppercase text-champagne block">Регистрация на поток</span>
+                    <h3 class="font-serif text-xl text-offwhite">Запись и оплата курса</h3>
+                </div>
+                <button onclick="closeBookingModal()" aria-label="Закрыть" class="w-11 h-11 text-mutedGray hover:text-offwhite text-2xl leading-none">&times;</button>
+            </div>
+
+            <!-- Modal Body: Form View -->
+            <div id="booking-form-view" class="p-6 space-y-4">
+                <div>
+                    <label for="reg-name" class="block text-xs uppercase tracking-wider text-mutedGray mb-1.5">Имя и фамилия</label>
+                    <input type="text" id="reg-name" placeholder="Александр Иванов" class="w-full bg-obsidian border hairline-neutral focus:border-champagne outline-none px-4 py-2.5 text-base text-offwhite rounded-sm"><div class="err" id="err-name" role="alert"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="reg-email" class="block text-xs uppercase tracking-wider text-mutedGray mb-1.5">Email</label>
+                        <input type="email" id="reg-email" placeholder="alex@example.com" class="w-full bg-obsidian border hairline-neutral focus:border-champagne outline-none px-4 py-2.5 text-base text-offwhite rounded-sm"><div class="err" id="err-email" role="alert"></div>
+                    </div>
+                    <div>
+                        <label for="reg-phone" class="block text-xs uppercase tracking-wider text-mutedGray mb-1.5">Телефон (ОАЭ / WhatsApp)</label>
+                        <input type="tel" id="reg-phone" autocomplete="tel" placeholder="+971 50 000 0000" class="w-full bg-obsidian border hairline-neutral focus:border-champagne outline-none px-4 py-2.5 text-base text-offwhite rounded-sm"><div class="err" id="err-phone" role="alert"></div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-mutedGray mb-1.5">Выберите поток</label>
+                    <div class="relative"><button type="button" id="reg-cohort" aria-haspopup="listbox" aria-expanded="false" data-v="18 января — 14 февраля 2027" class="w-full bg-obsidian border hairline-neutral focus:border-champagne px-4 min-h-[46px] text-base text-offwhite rounded-sm flex items-center justify-between text-left"><span>18 января — 14 февраля</span><svg class="w-4 h-4 text-champagne" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="1.5" d="M6 9l6 6 6-6"/></svg></button><ul id="cohort-list" role="listbox" hidden class="absolute left-0 right-0 top-full mt-1 z-10 bg-slateElevated border hairline-border"><li role="option" aria-selected="true" data-v="18 января — 14 февраля 2027">18 января — 14 февраля</li><li role="option" aria-selected="false" data-v="22 февраля — 21 марта 2027">22 февраля — 21 марта</li></ul></div>
+                </div>
+
+                <!-- Summary -->
+                <div class="bg-obsidian/80 border hairline-neutral p-4 flex items-center justify-between">
+                    <span class="text-xs text-mutedGray uppercase tracking-wider">К оплате (4 недели)</span>
+                    <span class="font-serif text-xl text-champagne">4 500 AED</span>
+                </div>
+
+                <!-- Payment Buttons -->
+                <div class="space-y-3 pt-2">
+                    <button onclick="processPayment('Apple Pay')" class="w-full bg-black hover:bg-neutral-900 border border-white/20 text-white py-3.5 rounded-sm flex items-center justify-center gap-2 transition-all">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"/>
+                        </svg>
+                        <span class="text-sm font-medium tracking-wide">Оплатить через Apple Pay</span>
+                    </button>
+
+                    <button onclick="processPayment('Cash (Наличные)')" class="w-full bg-transparent hover:bg-champagne/10 border hairline-border text-champagne py-3.5 rounded-sm text-xs font-semibold uppercase tracking-[0.15em] transition-all">
+                        Cash — Оплата наличными в ОАЭ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body: Confirmation View -->
+            <div id="booking-confirm-view" class="p-8 text-center hidden">
+                <div class="w-14 h-14 rounded-full border hairline-border flex items-center justify-center mx-auto mb-5 text-champagne">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </div>
+                <h4 class="font-serif text-2xl text-offwhite mb-2">Место забронировано</h4>
+                <p id="confirm-message" class="text-[15px] text-mutedGray mb-6"></p>
+                <button onclick="closeBookingModal(); openDashboardModal();" class="bg-champagne hover:bg-champagneHover text-obsidian px-6 py-3 text-xs font-semibold uppercase tracking-[0.15em] rounded-sm">
+                    Открыть Личный кабинет
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== STUDENT DASHBOARD MODAL ==================== -->
+    <div id="dashboard-modal" role="dialog" aria-modal="true" aria-label="Личный кабинет" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="modal-panel bg-slateDark border hairline-border w-full max-w-3xl rounded-sm overflow-hidden shadow-2xl">
+            <!-- Header -->
+            <div class="px-6 py-5 border-b hairline-neutral flex items-center justify-between">
+                <div>
+                    <span class="text-xs tracking-[0.2em] uppercase text-champagne block">Демо-версия платформы</span>
+                    <h3 class="font-serif text-xl text-offwhite">Личный кабинет ученика</h3>
+                </div>
+                <button onclick="closeDashboardModal()" aria-label="Закрыть" class="w-11 h-11 text-mutedGray hover:text-offwhite text-2xl leading-none">&times;</button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs flex overflow-x-auto border-b hairline-neutral px-4 bg-obsidian/50">
+                <button onclick="switchTab('schedule')" id="tab-btn-schedule" class="tab-btn px-4 py-3 text-xs uppercase tracking-wider whitespace-nowrap border-b-2 border-champagne text-champagne">Мой курс и расписание</button>
+                <button onclick="switchTab('payment')" id="tab-btn-payment" class="tab-btn px-4 py-3 text-xs uppercase tracking-wider whitespace-nowrap border-b-2 border-transparent text-mutedGray hover:text-offwhite">Статус оплаты</button>
+                <button onclick="switchTab('library')" id="tab-btn-library" class="tab-btn px-4 py-3 text-xs uppercase tracking-wider whitespace-nowrap border-b-2 border-transparent text-mutedGray hover:text-offwhite">Библиотека и книги</button>
+                <button onclick="switchTab('certificate')" id="tab-btn-certificate" class="tab-btn px-4 py-3 text-xs uppercase tracking-wider whitespace-nowrap border-b-2 border-transparent text-mutedGray hover:text-offwhite">Сертификат</button>
+            </div>
+
+            <!-- Tab Contents -->
+            <div class="p-6 min-h-[260px]">
+                <!-- Tab: Schedule -->
+                <div id="tab-schedule" class="tab-content space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b hairline-neutral">
+                        <div>
+                            <div class="text-xs text-mutedGray">Ученик</div>
+                            <div id="dash-student-name" class="font-serif text-lg text-offwhite">Гость (не зарегистрирован)</div>
+                        </div>
+                        <span id="dash-cohort" class="text-xs px-3 py-1 bg-obsidian border hairline-border text-champagne self-start">Поток: 18 января — 14 февраля</span>
+                    </div>
+                    <div class="space-y-3 text-sm">
+                        <div class="p-3 bg-obsidian border hairline-neutral flex justify-between items-center">
+                            <span class="text-offwhite">Модуль 1: Введение, история и типы баров</span>
+                            <span class="text-xs text-champagne">Неделя 1</span>
+                        </div>
+                        <div class="p-3 bg-obsidian border hairline-neutral flex justify-between items-center">
+                            <span class="text-offwhite">График: 3 дня/нед по 4 часа (+1 ч перерыв)</span>
+                            <span class="text-xs text-mutedGray">Дубай, ОАЭ</span>
+                        </div>
+                        <div class="p-3 bg-obsidian border hairline-neutral flex justify-between items-center">
+                            <span class="text-offwhite">Практика в баре: 2 смены в неделю</span>
+                            <span class="text-xs text-mutedGray">Будни / Выходные</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Payment -->
+                <div id="tab-payment" class="tab-content hidden space-y-4">
+                    <div class="p-5 bg-obsidian border hairline-neutral flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="text-xs uppercase tracking-widest text-mutedGray mb-1">Выбранный способ оплаты</div>
+                            <div id="dash-payment-method" class="font-serif text-xl text-offwhite">Не выбран</div>
+                        </div>
+                        <div>
+                            <div class="text-xs uppercase tracking-widest text-mutedGray mb-1">Статус</div>
+                            <span id="dash-payment-status" class="inline-block text-xs px-3 py-1 border hairline-neutral text-mutedGray">Ожидает бронирования</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-mutedGray font-light">
+                        При оплате через Apple Pay статус обновляется мгновенно. При выборе Cash место резервируется на 48 часов для внесения оплаты в нашем баре в Дубае.
+                    </p>
+                </div>
+
+                <!-- Tab: Library -->
+                <div id="tab-library" class="tab-content hidden space-y-3 text-sm">
+                    <p class="text-xs text-mutedGray mb-3">Рекомендуемая литература для студентов курса «Барная школа»:</p>
+                    <div class="p-3 bg-obsidian border hairline-neutral text-offwhite">Liquid Intelligence — Dave Arnold</div>
+                    <div class="p-3 bg-obsidian border hairline-neutral text-offwhite">Cocktail Codex — Death & Co</div>
+                    <div class="p-3 bg-obsidian border hairline-neutral text-offwhite">The Bar Book — Jeffrey Morgenthaler</div>
+                </div>
+
+                <!-- Tab: Certificate -->
+                <div id="tab-certificate" class="tab-content hidden text-center py-6">
+                    <div class="font-serif text-xl text-offwhite mb-2">Именной сертификат ATELIER BAR ACADEMY</div>
+                    <p class="text-xs text-mutedGray max-w-md mx-auto">
+                        Станет доступен для скачивания в PDF после успешного прохождения практики в баре и сдачи финального экзамена.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== VANILLA JS INTERACTIVITY ==================== -->
+    <script>
+        // Accordion Logic
+        const items = [...document.querySelectorAll('.accordion-item')];
+        const acc = document.getElementById('program-accordion'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+        const passed = items.map(() => false), manual = items.map(() => null);
+        let sizes = [], step = -1, queued = false;
+        const setStep = i => { if (i !== step) { step = i; dispatchEvent(new CustomEvent('module', { detail: i })); } };
+        const measure = () => { sizes = items.map(el => [el.offsetHeight, el.lastElementChild.offsetHeight]); };
+        // A module opens once its heading rises above the line and closes when it drops back below
+        function syncAccordion(follow = true) {
+            const line = document.documentElement.clientHeight * .78;
+            let y = acc.getBoundingClientRect().top, shift = 0, cut = 0, lastPassed = 0, changed = false;
+            items.forEach((el, i) => {
+                const now = y < line;
+                if (now !== passed[i]) { passed[i] = now; manual[i] = null; changed = true; }
+                if (now) lastPassed = i;
+                const open = manual[i] ?? (now || calm), [full, body] = sizes[i];
+                el.style.transform = `translate3d(0,${-shift}px,0)`;
+                el.classList.toggle('active', open);
+                el.firstElementChild.setAttribute('aria-expanded', open);
+                if (!open) shift += body;
+                if (manual[i] === false) cut += body;
+                y += full - (manual[i] === false ? body : 0);
+            });
+            acc.style.marginBottom = -cut + 'px';
+            if (follow && (changed || step < 0)) setStep(lastPassed);
+        }
+        function toggleAccordion(button) {
+            const i = items.indexOf(button.parentElement), on = !items[i].classList.contains('active');
+            manual[i] = on;
+            syncAccordion(false);
+            if (on) setStep(i);
+        }
+        const queueSync = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; syncAccordion(); }); };
+        measure(); syncAccordion();
+        addEventListener('scroll', queueSync, { passive: true });
+        addEventListener('resize', () => { measure(); queueSync(); });
+        const sizeWatch = new ResizeObserver(() => { measure(); queueSync(); }); items.forEach(el => sizeWatch.observe(el));
+        addEventListener('load', () => { step = -1; syncAccordion(); });
+
+        // Menu, custom select, Escape
+        const $ = i => document.getElementById(i), burger = $('burger'), mnav = $('mnav');
+        const menu = o => { mnav.hidden = !o; burger.setAttribute('aria-expanded', o); };
+        burger.onclick = () => menu(mnav.hidden); mnav.onclick = e => { if (e.target.closest('a')) menu(false); };
+        const cb = $('reg-cohort'), cl = $('cohort-list'), lis = [...cl.children]; let hot = 0;
+        const mark = i => { hot = (i + lis.length) % lis.length; lis.forEach((l, j) => l.classList.toggle('hot', j === hot)); };
+        const list = o => { cl.hidden = !o; cb.setAttribute('aria-expanded', o); if (o) mark(lis.findIndex(l => l.dataset.v === cb.dataset.v)); };
+        const choose = i => { cb.dataset.v = lis[i].dataset.v; cb.firstElementChild.textContent = lis[i].textContent; lis.forEach((l, j) => l.setAttribute('aria-selected', j === i)); list(false); };
+        cb.onclick = () => list(cl.hidden); cl.onclick = e => { const l = e.target.closest('li'); if (l) { choose(lis.indexOf(l)); cb.focus(); } };
+        cb.onkeydown = e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); cl.hidden ? list(true) : mark(hot + d); } else if ((e.key === 'Enter' || e.key === ' ') && !cl.hidden) { e.preventDefault(); choose(hot); } };
+        document.addEventListener('click', e => { if (!e.target.closest('#reg-cohort,#cohort-list')) list(false); });
+        addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!cl.hidden) return list(false); menu(false); closeBookingModal(); closeDashboardModal(); });
+
+        // Phone mask: UAE by default, any other country code after "+"
+        const phone = $('reg-phone');
+        const phoneGroups = d => d.startsWith('971') ? (d[3] === '5' ? [3, 2, 3, 4] : [3, 1, 3, 4]) : d.startsWith('380') ? [3, 2, 3, 2, 2] : d[0] === '7' ? [1, 3, 3, 2, 2] : d[0] === '1' ? [1, 3, 3, 4] : null;
+        const phoneLength = d => (phoneGroups(d) || [9]).reduce((a, b) => a + b, 0);
+        const phoneFormat = v => {
+            const plus = v.lastIndexOf('+'); let d = v.slice(Math.max(plus, 0)).replace(/\D/g, '');
+            if (!d) return plus < 0 ? '' : '+';
+            if (plus < 0) {
+                if (d === '0') return d;
+                if (d.startsWith('00')) d = d.slice(2); else if (d[0] === '0') d = '971' + d.slice(1); else if (d[0] === '5') d = '971' + d;
+                if (!d) return '+';
+            }
+            d = d.replace(/^9710+/, '971'); if (d.length > 12 && d.startsWith('971971')) d = d.slice(3);
+            const groups = phoneGroups(d); if (!groups) return '+' + d.slice(0, 15);
+            let i = 0; return '+' + groups.map(n => d.slice(i, i += n)).filter(Boolean).join(' ');
+        };
+        phone.addEventListener('focus', () => { if (!phone.value) { phone.value = '+971 '; requestAnimationFrame(() => phone.setSelectionRange(phone.value.length, phone.value.length)); } });
+        phone.addEventListener('blur', () => { if (/^\+?(971)?\s*$/.test(phone.value)) phone.value = ''; });
+        phone.addEventListener('input', () => {
+            const v = phone.value, at = phone.selectionStart, end = at === v.length, before = v.slice(0, at).replace(/\D/g, '').length;
+            const out = phone.value = phoneFormat(v); let p = out.length;
+            if (!end) { p = out[0] === '+' ? 1 : 0; for (let n = 0; p < out.length && n < before; p++) if (/\d/.test(out[p])) n++; }
+            phone.setSelectionRange(p, p); $('err-phone').textContent = '';
+        });
+
+        // Booking Modal Controls
+        function openBookingModal() {
+            document.getElementById('booking-form-view').classList.remove('hidden');
+            document.getElementById('booking-confirm-view').classList.add('hidden');
+            document.getElementById('booking-modal').classList.add('open');
+        }
+        function closeBookingModal() {
+            document.getElementById('booking-modal').classList.remove('open');
+        }
+
+        // Simulated Payment & Student Registration
+        function processPayment(method) {
+            const g = i => document.getElementById('reg-' + i).value.trim(), name = g('name');
+            const bad = { name: name.split(/\s+/).length < 2 ? 'Напишите имя и фамилию' : '', email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(g('email')) ? '' : 'Проверьте адрес почты', phone: (d => d.length < phoneLength(d))(g('phone').replace(/\D/g, '')) ? 'Укажите номер полностью, с кодом страны' : '' };
+            for (const k in bad) document.getElementById('err-' + k).textContent = bad[k];
+            const first = Object.keys(bad).find(k => bad[k]); if (first) { document.getElementById('reg-' + first).focus(); return; }
+            const cohort = document.getElementById('reg-cohort').dataset.v;
+
+            // Update Student Dashboard state
+            document.getElementById('dash-student-name').textContent = name;
+            document.getElementById('dash-cohort').textContent = 'Поток: ' + cohort;
+            document.getElementById('dash-payment-method').textContent = method;
+            const statusEl = document.getElementById('dash-payment-status');
+
+            if (method === 'Apple Pay') {
+                statusEl.textContent = 'Оплачено (4 500 AED)';
+                statusEl.className = 'inline-block text-xs px-3 py-1 bg-champagne/20 border hairline-border text-champagne';
+                document.getElementById('confirm-message').textContent = 
+                    `Спасибо, ${name}! Оплата через Apple Pay прошла успешно. Доступ к расписанию и материалам открыт в вашем Личном кабинете.`;
+            } else {
+                statusEl.textContent = 'Бронь (оплата Cash на месте)';
+                statusEl.className = 'inline-block text-xs px-3 py-1 bg-white/10 border hairline-neutral text-offwhite';
+                document.getElementById('confirm-message').textContent = 
+                    `Спасибо, ${name}! Ваше место на поток (${cohort}) успешно забронировано. Оплатить 4 500 AED наличными можно в нашем баре в Дубае.`;
+            }
+
+            // Switch modal view to confirmation
+            document.getElementById('booking-form-view').classList.add('hidden');
+            document.getElementById('booking-confirm-view').classList.remove('hidden');
+        }
+
+        // Dashboard Modal Controls
+        function openDashboardModal() {
+            document.getElementById('dashboard-modal').classList.add('open');
+        }
+        function closeDashboardModal() {
+            document.getElementById('dashboard-modal').classList.remove('open');
+        }
+
+        // Dashboard Tabs
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-champagne', 'text-champagne');
+                btn.classList.add('border-transparent', 'text-mutedGray');
+            });
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('tab-btn-' + tabId);
+            activeBtn.classList.add('border-champagne', 'text-champagne');
+            activeBtn.classList.remove('border-transparent', 'text-mutedGray');
+            const bar = activeBtn.parentElement, r = activeBtn.getBoundingClientRect(), b = bar.getBoundingClientRect();
+            bar.scrollTo({ left: bar.scrollLeft + r.left - b.left - (b.width - r.width) / 2, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+        }
+
+        // Close modals on backdrop click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.remove('open');
+                }
+            });
+        });
+    </script>
+<script type="module" src="atelier/glass.js"></script>
+</body>
+</html>

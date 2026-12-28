@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strateji — puan hesaplayıcı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#161110; --panel:#1f1917; --panel2:#272019; --line:#3a302a; --text:#f3ece4;
+    --muted:#b4a89c; --dim:#7d7167; --accent:#a4343a; --accent2:#c9474e; --good:#5fc27e; --bad:#e2676b; --gold:#e8c26a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Alegreya Sans",system-ui,sans-serif;font-size:15px;line-height:1.5}
+  .wrap{max-width:1120px;margin:0 auto;padding:48px 20px 64px}
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:36px}
+  h1,h2,h3{font-family:"Alegreya",Georgia,serif;margin:0}
+  h1{font-size:44px;font-weight:800;letter-spacing:-.5px}
+  h2{font-size:22px;font-weight:700;margin-bottom:14px}
+  h3{font-size:17px;font-weight:700;margin:18px 0 6px}
+  .sub{color:var(--muted);max-width:560px;margin-top:6px}
+  .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:20px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr} h1{font-size:34px} header svg{display:none}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+  .status{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+  .pill{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--muted)}
+  .pill b{color:var(--text)}
+  .pill.hot{border-color:var(--gold);color:var(--gold)}
+  .track{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 18px}
+  .track span{min-width:26px;height:26px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--dim);padding:0 4px}
+  .track span.done{color:var(--muted)}
+  .track span.now{background:var(--accent);border-color:var(--accent2);color:#fff;font-weight:700}
+  table.in{width:100%;border-collapse:collapse}
+  table.in th{font-size:12px;color:var(--muted);font-weight:500;text-align:left;padding:0 6px 6px}
+  table.in td{padding:5px 6px}
+  input,select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit}
+  select:focus,input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+  .pts{font-weight:700;text-align:right;min-width:48px;font-variant-numeric:tabular-nums}
+  .pos{color:var(--good)} .neg{color:var(--bad)} .zero{color:var(--muted)}
+  .why{font-size:12px;color:var(--dim);text-align:right}
+  .msg{min-height:22px;font-size:13px;margin:10px 0 12px}
+  .msg.err{color:var(--bad)} .msg.ok{color:var(--good)}
+  .btns{display:flex;flex-wrap:wrap;gap:8px}
+  button{font:inherit;font-weight:700;border-radius:8px;padding:9px 14px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+  button.primary{background:var(--accent);border-color:var(--accent2)}
+  button.primary:disabled{opacity:.45;cursor:not-allowed}
+  button:hover:not(:disabled){filter:brightness(1.15)}
+  .score-row{display:grid;grid-template-columns:22px 1fr 60px;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .score-row:last-child{border-bottom:0}
+  .score-row .n{color:var(--dim);font-size:13px}
+  .bar{height:5px;background:var(--panel2);border-radius:3px;margin-top:6px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent2);border-radius:3px}
+  .bar i.over{background:var(--gold)}
+  .total{font-size:20px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+  .lead .total{color:var(--gold)}
+  .teams{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:14px;color:var(--muted)}
+  .winner{margin-top:14px;padding:14px;border-radius:10px;background:rgba(232,194,106,.1);border:1px solid var(--gold);color:var(--gold);font-weight:700;display:none}
+  section{margin-top:44px}
+  .rules{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:860px){.rules{grid-template-columns:1fr}}
+  .rules ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}
+  .rules li{margin:3px 0}
+  .rules li b{color:var(--text)}
+  .q{display:grid;grid-template-columns:1fr 260px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  @media(max-width:640px){.q{grid-template-columns:1fr}}
+  .q p{margin:0;color:var(--muted)} .q p b{color:var(--text)}
+  table.hist{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+  table.hist th,table.hist td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
+  table.hist th:first-child,table.hist td:first-child,table.hist th:nth-child(2),table.hist td:nth-child(2){text-align:left}
+  table.hist th{color:var(--muted);font-weight:500}
+  table.hist td small{display:block;color:var(--dim);font-size:11px}
+  .hist-wrap{overflow-x:auto}
+  footer{margin-top:40px;color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Strateji — puan hesaplayıcı</h1>
+      <p class="sub">Gönderdiğiniz kurallara göre 4 oyunculu oyun: raundlar 1 → 7 taş, 100 puana kadar 7 taşlık raundlar, sonra 7 → 1 geri. Bahis ve alınan elleri girin, puanlar otomatik hesaplanır.</p>
+    </div>
+    <svg width="110" height="70" viewBox="0 0 110 70" fill="none" stroke="#f3ece4" stroke-width="2">
+      <rect x="6" y="14" width="26" height="46" rx="4" transform="rotate(-8 19 37)"/><circle cx="16" cy="27" r="2.5" fill="#f3ece4"/><circle cx="22" cy="47" r="2.5" fill="#f3ece4"/>
+      <rect x="42" y="6" width="26" height="46" rx="4"/><circle cx="50" cy="15" r="2.5" fill="#f3ece4"/><circle cx="60" cy="23" r="2.5" fill="#f3ece4"/><circle cx="55" cy="38" r="2.5" fill="#f3ece4"/><circle cx="55" cy="45" r="2.5" fill="#f3ece4"/>
+      <rect x="78" y="14" width="26" height="46" rx="4" transform="rotate(8 91 37)"/><circle cx="88" cy="26" r="2.5" fill="#f3ece4"/><circle cx="95" cy="33" r="2.5" fill="#f3ece4"/><circle cx="89" cy="47" r="2.5" fill="#f3ece4"/><circle cx="95" cy="50" r="2.5" fill="#f3ece4"/>
+    </svg>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2 id="roundTitle">Raund 1</h2>
+      <div class="status" id="status"></div>
+      <div class="track" id="track"></div>
+      <table class="in">
+        <thead><tr><th>Oyuncu</th><th>Bahis</th><th>Alınan el</th><th style="text-align:right">Puan</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="msg" id="msg"></div>
+      <div class="btns">
+        <button class="primary" id="save">Raundu kaydet</button>
+        <button id="random">Rastgele doldur</button>
+        <button id="undo">Son raundu geri al</button>
+        <button id="reset">Yeni oyun</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Genel skor</h2>
+      <div id="scores"></div>
+      <div class="teams" id="teams" hidden></div>
+      <div class="winner" id="winner"></div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Kurallar (sizin gönderdiğiniz)</h2>
+    <div class="rules">
+      <div>
+        <h3>Raund sırası</h3>
+        <ul>
+          <li>4 oyuncu. Raundlar <b>1 → 2 → … → 7 taş</b> şeklinde artar.</li>
+          <li>Bahis: <b>Pas</b> veya 1'den raunddaki taş sayısına kadar.</li>
+          <li>7 taşlık raunddan sonra oyun bitmez: biri <b>100 puana</b> ulaşana kadar 7 taşlık raundlar devam eder.</li>
+          <li>Biri 100'e ulaşınca raundlar geri gider: <b>7 → 6 → … → 1</b>. 1 taşlık raunddan sonra oyun biter, en çok puanı olan kazanır.</li>
+        </ul>
+        <h3>Katsayılar</h3>
+        <ul>
+          <li>1 taşlık raund: <b>30</b> · 2 taşlık raund: <b>20</b> · 3–7 taşlık raund: <b>10</b></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Puanlama</h3>
+        <ul>
+          <li><b>Tam tutma:</b> bahis × katsayı (3 deyip 3 alırsa +30; 2 taşta 2 deyip 2 alırsa +40).</li>
+          <li><b>Eksik:</b> her eksik el için −katsayı (3 deyip 2 alırsa −10; 2 taşta 2 deyip 1 alırsa −20).</li>
+          <li><b>Fazla (vurulmayıb, yayıb yeyib):</b> aldığı el sayısı kadar puan (2 deyip 3 alırsa +3).</li>
+          <li><b>Pas, hiç almazsa:</b> +5.</li>
+          <li><b>Pas deyip alırsa:</b> aldığı el sayısı kadar puan (2 alırsa +2).</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:26px">Henüz net olmayan noktalar</h3>
+    <div class="q">
+      <p><b>2 taşlık raundda 1 deyip 2 alırsa</b> (bahisten fazla) puan nasıl?</p>
+      <select id="optOver2">
+        <option value="taken">Aldığı el sayısı kadar (+2), 3–7 gibi</option>
+        <option value="exact">Tutma gibi: bahis × 20 (+20)</option>
+      </select>
+    </div>
+    <div class="q">
+      <p><b>100 puana ulaşıldığında</b> geri sayım nereden başlar?</p>
+      <select id="optReverse">
+        <option value="6">Hemen 6 taştan (7 zaten oynandı)</option>
+        <option value="7">Bir 7 taşlık raund daha, sonra 6 → 1</option>
+      </select>
+    </div>
+    <div class="q">
+      <p><b>Oyun modu</b> (2v2 kuralları bekleniyor)</p>
+      <select id="optMode">
+        <option value="solo">Bireysel</option>
+        <option value="team">2 vs 2 (1+3 / 2+4), puanlar toplanır</option>
+      </select>
+    </div>
+    <p style="color:var(--dim);font-size:13px">Dağıtma (səpmək), cütlük ve Mecburi mod kuralları geldiğinde buraya eklenecek.</p>
+  </section>
+
+  <section>
+    <h2>Raund geçmişi</h2>
+    <div class="hist-wrap"><table class="hist" id="hist"></table></div>
+  </section>
+
+  <footer>Hazırlayan: Serhii Makar · Strateji projesi için kural doğrulama demosu</footer>
+</div>
+
+<script>
+const PLAYERS = 4;
+let names = ["Oyuncu 1","Oyuncu 2","Oyuncu 3","Oyuncu 4"];
+let history = []; // {tiles, phase, bids[], taken[], pts[]}
+
+const coef = n => n === 1 ? 30 : n === 2 ? 20 : 10;
+
+function scoreOne(n, bid, taken, opts) {
+  const k = coef(n);
+  if (bid === 0) return taken === 0 ? {p:5, why:"Pas, 0 el"} : {p:taken, why:"Pas, "+taken+" el"};
+  if (taken === bid) return {p:bid*k, why:"Tam: "+bid+"×"+k};
+  if (taken < bid) return {p:-(bid-taken)*k, why:"Eksik "+(bid-taken)+"×"+k};
+  if (n === 2 && opts.over2 === "exact") return {p:bid*k, why:"Fazla (tutma gibi)"};
+  return {p:taken, why:"Fazla: "+taken+" el"};
+}
+
+function opts(){ return {over2:document.getElementById("optOver2").value, reverse:document.getElementById("optReverse").value, mode:document.getElementById("optMode").value}; }
+
+// Replays history to work out the next round's tile count and phase.
+function nextRound(hist, o){
+  let tiles = 1, phase = "up", totals = [0,0,0,0], finished = false;
+  for (const r of hist) {
+    r.pts.forEach((p,i)=>totals[i]+=p);
+    if (phase === "up") {
+      if (tiles < 7) { tiles++; continue; }
+      phase = "hold";
+    }
+    if (phase === "hold") {
+      if (Math.max(...totals) >= 100) { phase = "down"; tiles = o.reverse === "7" ? 7 : 6; }
+      else tiles = 7;
+      continue;
+    }
+    if (phase === "down") {
+      if (tiles === 1) { finished = true; break; }
+      tiles--;
+    }
+  }
+  // "up" phase reaching 7 then checking 100 happens after the first 7-round is played
+  return {tiles, phase, totals, finished};
+}
+
+function totalsOf(hist){ const t=[0,0,0,0]; hist.forEach(r=>r.pts.forEach((p,i)=>t[i]+=p)); return t; }
+
+const $ = id => document.getElementById(id);
+const fmt = p => (p>0?"+":"")+p;
+const cls = p => p>0?"pos":p<0?"neg":"zero";
+
+function buildRows(n){
+  const tb = $("rows"); tb.innerHTML = "";
+  for (let i=0;i<PLAYERS;i++){
+    const tr = document.createElement("tr");
+    let bidOpts = '<option value="0">Pas</option>';
+    for (let b=1;b<=n;b++) bidOpts += `<option value="${b}">${b}</option>`;
+    let tkOpts = "";
+    for (let t=0;t<=n;t++) tkOpts += `<option value="${t}">${t}</option>`;
+    tr.innerHTML = `<td><input value="${names[i]}" data-name="${i}"></td>
+      <td><select data-bid="${i}">${bidOpts}</select></td>
+      <td><select data-tk="${i}">${tkOpts}</select></td>
+      <td><div class="pts" id="pt${i}">+5</div><div class="why" id="why${i}"></div></td>`;
+    tb.appendChild(tr);
+  }
+  tb.querySelectorAll("select").forEach(s=>s.addEventListener("change",preview));
+  tb.querySelectorAll("input").forEach(inp=>inp.addEventListener("input",e=>{names[+e.target.dataset.name]=e.target.value||("Oyuncu "+(+e.target.dataset.name+1)); renderScores(); renderHist();}));
+}
+
+function readInputs(){
+  const bids=[],taken=[];
+  for (let i=0;i<PLAYERS;i++){ bids.push(+document.querySelector(`[data-bid="${i}"]`).value); taken.push(+document.querySelector(`[data-tk="${i}"]`).value); }
+  return {bids,taken};
+}
+
+let cur = null;
+function preview(){
+  if (!cur || cur.finished) return;
+  const o = opts(), {bids,taken} = readInputs();
+  bids.forEach((b,i)=>{ const s=scoreOne(cur.tiles,b,taken[i],o); const el=$("pt"+i); el.textContent=fmt(s.p); el.className="pts "+cls(s.p); $("why"+i).textContent=s.why; });
+  const sum = taken.reduce((a,b)=>a+b,0);
+  const msg = $("msg");
+  if (sum !== cur.tiles) { msg.className="msg err"; msg.textContent=`Alınan ellerin toplamı ${sum}, ${cur.tiles} olmalı.`; $("save").disabled=true; }
+  else { msg.className="msg ok"; msg.textContent="Hazır, raundu kaydedebilirsiniz."; $("save").disabled=false; }
+}
+
+const phaseLabel = {up:"Yükseliş 1 → 7", hold:"7 taş · 100 puana kadar", down:"Geri sayım 7 → 1"};
+
+function render(){
+  const o = opts();
+  cur = nextRound(history, o);
+  const roundNo = history.length + 1;
+  $("roundTitle").textContent = cur.finished ? "Oyun bitti" : `Raund ${roundNo} · ${cur.tiles} taş`;
+  $("status").innerHTML = cur.finished ? `<span class="pill hot">Toplam ${history.length} raund oynandı</span>` :
+    `<span class="pill">Katsayı <b>${coef(cur.tiles)}</b></span><span class="pill ${cur.phase!=="up"?"hot":""}">${phaseLabel[cur.phase]}</span><span class="pill">Lider: <b>${Math.max(...cur.totals)}</b> / 100</span>`;
+  // track
+  const tr = $("track"); tr.innerHTML = "";
+  history.forEach(r=>{ const s=document.createElement("span"); s.className="done"; s.textContent=r.tiles; tr.appendChild(s); });
+  if (!cur.finished){ const s=document.createElement("span"); s.className="now"; s.textContent=cur.tiles; tr.appendChild(s); }
+  buildRows(cur.finished ? 1 : cur.tiles);
+  $("rows").style.opacity = cur.finished ? .35 : 1;
+  $("rows").querySelectorAll("select").forEach(s=>s.disabled=cur.finished);
+  if (cur.finished){ $("save").disabled=true; $("msg").className="msg ok"; $("msg").textContent="1 taşlık raund oynandı, oyun bitti."; }
+  else preview();
+  renderScores(); renderHist();
+}
+
+function renderScores(){
+  const t = totalsOf(history), max = Math.max(...t), o = opts();
+  const order = [0,1,2,3].sort((a,b)=>t[b]-t[a]);
+  $("scores").innerHTML = order.map((i,pos)=>{
+    const w = Math.max(0,Math.min(100,t[i]));
+    return `<div class="score-row ${t[i]===max&&history.length?"lead":""}"><span class="n">${pos+1}</span>
+      <div><b>${names[i]}</b><div class="bar"><i class="${t[i]>=100?"over":""}" style="width:${w}%"></i></div></div>
+      <div class="total">${t[i]}</div></div>`;
+  }).join("");
+  const teams = $("teams");
+  if (o.mode==="team"){ teams.hidden=false; teams.innerHTML=`Takım A (${names[0]} + ${names[2]}): <b>${t[0]+t[2]}</b> · Takım B (${names[1]} + ${names[3]}): <b>${t[1]+t[3]}</b>`; }
+  else teams.hidden=true;
+  const win = $("winner");
+  if (cur && cur.finished){
+    let text;
+    if (o.mode==="team"){ const a=t[0]+t[2], b=t[1]+t[3]; text = a===b ? `Berabere: ${a} – ${b}` : `Kazanan: ${a>b?"Takım A":"Takım B"} (${Math.max(a,b)} puan)`; }
+    else { const top=[0,1,2,3].filter(i=>t[i]===max); text = top.length>1 ? `Berabere: ${top.map(i=>names[i]).join(", ")} (${max} puan)` : `Kazanan: ${names[top[0]]} (${max} puan)`; }
+    win.style.display="block"; win.textContent=text;
+  } else win.style.display="none";
+}
+
+function renderHist(){
+  const h = $("hist");
+  if (!history.length){ h.innerHTML = `<tr><td style="color:var(--dim)">Henüz raund yok.</td></tr>`; return; }
+  let run=[0,0,0,0];
+  h.innerHTML = `<tr><th>#</th><th>Taş</th>${names.map(n=>`<th>${n}</th>`).join("")}</tr>` +
+    history.map((r,idx)=>{ r.pts.forEach((p,i)=>run[i]+=p);
+      return `<tr><td>${idx+1}</td><td>${r.tiles}</td>${r.pts.map((p,i)=>`<td><span class="${cls(p)}">${fmt(p)}</span><small>${r.bids[i]===0?"Pas":r.bids[i]}/${r.taken[i]} · ${run[i]}</small></td>`).join("")}</tr>`; }).join("");
+}
+
+function rescoreAll(){ const o=opts(); history.forEach(r=>{ r.pts = r.bids.map((b,i)=>scoreOne(r.tiles,b,r.taken[i],o).p); }); }
+
+$("save").onclick = ()=>{
+  if (!cur || cur.finished) return;
+  const o=opts(), {bids,taken}=readInputs();
+  if (taken.reduce((a,b)=>a+b,0)!==cur.tiles) return;
+  history.push({tiles:cur.tiles, bids, taken, pts:bids.map((b,i)=>scoreOne(cur.tiles,b,taken[i],o).p)});
+  render();
+};
+$("undo").onclick = ()=>{ history.pop(); render(); };
+$("reset").onclick = ()=>{ history=[]; render(); };
+$("random").onclick = ()=>{
+  if (!cur || cur.finished) return;
+  const n=cur.tiles, taken=[0,0,0,0];
+  for (let k=0;k<n;k++) taken[Math.floor(Math.random()*4)]++;
+  for (let i=0;i<PLAYERS;i++){
+    let bid = taken[i];
+    const r = Math.random();
+    if (r<0.25) bid = Math.max(0,bid-1); else if (r<0.45) bid = Math.min(n,bid+1);
+    if (bid===0 && Math.random()<0.5) bid = Math.min(n,1);
+    document.querySelector(`[data-bid="${i}"]`).value = bid;
+    document.querySelector(`[data-tk="${i}"]`).value = taken[i];
+  }
+  preview();
+};
+["optOver2","optReverse","optMode"].forEach(id=>$(id).addEventListener("change",()=>{ rescoreAll(); render(); }));
+
+render();
+</script>
+</body>
+</html>
